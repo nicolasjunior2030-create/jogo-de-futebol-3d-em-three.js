@@ -95,7 +95,7 @@ function matConcha(){
   m.colorNode=Fn(()=>{Discard(mk.mul(g.w).lessThan(.22).or(r.g.mul(.75).add(r.b.mul(.25)).lessThan(K_.mul(.62).add(.06))));return cor_})();m.normalNode=F.N;return m;
 }
 class Cascas{
-  constructor(S){const I=Corpo.A.i_a_skin,o=[];for(let i=0;i<I.length;i+=3){let m=0;for(let k=0;k<3;k++){const v=I[i+k];if(v<Corpo.nh)m=Math.max(m,Fios.mask(Corpo.uv[v*2],Corpo.uv[v*2+1],2))}if(m>.15)o.push(I[i],I[i+1],I[i+2])}
+  constructor(S){if(!Fios.tri)Fios.preparaRaizes();const I=Corpo.A.i_a_skin,o=[];for(let i=0;i<I.length;i+=3){let m=0;for(let k=0;k<3;k++){const v=I[i+k];if(v<Corpo.nh)m=Math.max(m,Fios.mask(Corpo.uv[v*2],Corpo.uv[v*2+1],2))}if(m>.15)o.push(I[i],I[i+1],I[i+2])}
     const g=new THREE.InstancedBufferGeometry();for(const k in Corpo.at)g.setAttribute(k,Corpo.at[k]);g.deleteAttribute('aux');g.setIndex(o);this.max=MAXJ*12;this.pid=new THREE.InstancedBufferAttribute(new Float32Array(this.max),1);this.k=new THREE.InstancedBufferAttribute(new Float32Array(this.max),1);g.setAttribute('pid',this.pid);g.setAttribute('casca',this.k);this.m=new THREE.Mesh(g,matConcha());this.m.frustumCulled=false;this.m.receiveShadow=true;this.m.userData.semSonda=true;S.add(this.m)}
   distribui(ids){let n=0;const N=Q.conchas;for(const id of ids){if(Ficha.ler(id,Ficha.cabelo,3)<.5)continue;for(let c=1;c<=N;c++){this.pid.array[n]=id;this.k.array[n++]=c/N}}this.pid.needsUpdate=this.k.needsUpdate=true;this.m.geometry.instanceCount=n;this.m.visible=n>0}
 }
