@@ -1,0 +1,14 @@
+# pacotes instalados e resultado de build
+node_modules/
+dist/
+__pycache__/
+*.pyc
+
+# downloads (MakeHuman, CMU) e intermediários do pipeline
+.trabalho
+
+# segredos
+.env
+.env.*
+*.pem
+*.key

@@ -1,0 +1,9 @@
+export * as THREE from 'three/webgpu';
+export * as TSL from 'three/tsl';
+export { bloom } from 'three/addons/tsl/display/BloomNode.js';
+export { ao } from 'three/addons/tsl/display/GTAONode.js';
+export { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
+export { fxaa } from 'three/addons/tsl/display/FXAANode.js';
+export { smaa } from 'three/addons/tsl/display/SMAANode.js';
+export { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
+export { RectAreaLightTexturesLib } from 'three/addons/lights/RectAreaLightTexturesLib.js';
