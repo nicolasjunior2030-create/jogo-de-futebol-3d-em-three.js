@@ -81,7 +81,7 @@ def skin(G,P,lod='b',cloth=True):
 def sheet(name,t0,t1,n=12,out=None,rot=0,fps=30,lod='b',w=190,h=300,Gr=None,cam=None):
     from preview import preview
     G,root=Gr if Gr is not None else retarget(name,fps); 
-    a,b=int(t0*fps),min(int(t1*fps),len(G)-1); ix=np.linspace(a,b,n).astype(int); g=ground(G,root); root=root.copy(); root[:,1]-=np.percentile(g[a:b+1],3)
+    a,b=int(t0*fps),min(int((t1 or 1e6)*fps),len(G)-1); ix=np.linspace(a,b,n).astype(int); g=ground(G,root); root=root.copy(); root[:,1]-=np.percentile(g[a:b+1],3)
     P=fk(G,root); c=np.cos(rot);s=np.sin(rot); Ry=np.array([[c,0,s],[0,1,0],[-s,0,c]])
     parts=[];part=np.round(h3['AUX'][:,0]).astype(int); base=np.array([[.62,.40,.28],[.70,.02,.03],[.92,.92,.92],[.70,.02,.03],[.95,.95,.95],[1,.72,.04],[.9,.9,.9],[.02,.02,.02],[.9,.88,.8]])
     Y,F,u=skin(G[ix],P[ix],lod); C=base[part[u]]*(.3+.7*h3['AUX'][u,3:4])

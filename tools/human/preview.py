@@ -1,10 +1,12 @@
 import numpy as np, json, subprocess, os, shutil
 from mh import SP, AQUI, RAIZ
-T=SP+'t/'
+T=SP+'t/%d/'%os.getpid()   # um diretório por processo: dá para rodar em paralelo
 def prepara():
     os.makedirs(T,exist_ok=True); shutil.copy(AQUI+'visualizador/view.html',T)
-    if not os.path.exists(T+'vendor.js'):
-        subprocess.run(['npx','esbuild','tools/vendor-entry.js','--bundle','--minify','--format=iife','--global-name=V','--target=es2022','--legal-comments=none','--outfile='+T+'vendor.js'],cwd=RAIZ,check=True)
+    v=SP+'t/vendor.js'
+    if not os.path.exists(v):
+        subprocess.run(['npx','esbuild','tools/vendor-entry.js','--bundle','--minify','--format=iife','--global-name=V','--target=es2022','--legal-comments=none','--outfile='+v],cwd=RAIZ,check=True)
+    if not os.path.exists(T+'vendor.js'): os.symlink(v,T+'vendor.js')
 def tri(F):
     F=[list(f) for f in F]
     o=[]
