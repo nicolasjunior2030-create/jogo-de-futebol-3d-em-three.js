@@ -36,7 +36,7 @@ const Fios={cache:{},K:8,raizes:null,
     const nm=v=>{const l=Math.hypot(...v)||1;return[v[0]/l,v[1]/l,v[2]/l]},soma=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
     while(n<N&&tent++<N*6){
       const q=r()*this.soma;let a=0,b=T.length-1;while(a<b){const m=a+b>>1;if(T[m][3]<q)a=m+1;else b=m}const t=T[a];let u=r(),v=r();if(u+v>1){u=1-u;v=1-v}const w=[1-u-v,u,v],p=[0,0,0],no=[0,0,0],uv_=[0,0];for(let k=0;k<3;k++){const i=t[k];for(let j=0;j<3;j++){p[j]+=P[i*3+j]*w[k];no[j]+=Nn[i*3+j]*w[k]}uv_[0]+=Corpo.uv[i*2]*w[k];uv_[1]+=Corpo.uv[i*2+1]*w[k]}
-      const m=this.mask(uv_[0],uv_[1],2);if(m<.12||r()>m*1.6)continue;const nn=nm(no);let L=compCPU(c,p[0],p[1],p[2])*(.72+.4*r())*Math.min(1,.4+m);if(L<.0015)continue;
+      const m=this.mask(uv_[0],uv_[1],2);if(m<.12||r()>m*1.6||p[2]>.085&&p[1]<1.69||p[1]<1.628&&p[2]>.012)continue;const nn=nm(no);let L=compCPU(c,p[0],p[1],p[2])*(.72+.4*r())*Math.min(1,.4+m)*(c.vol||c.dir==='solto'?1:.25+.75*passo(1.595,1.645,p[1]));if(L<.0015)continue;
       if(c.dir==='trancas'){const pas=.0165,x0=Math.round(p[0]/pas)*pas;if(Math.abs(p[0]-x0)>.0044)continue;p[0]=x0+(p[0]-x0)*.5}
       const ang=r()*TAU,o=((n/112|0)*W+(n%112)*9)*4;D[o]=p[0];D[o+1]=p[1];D[o+2]=p[2];D[o+3]=w[0]>w[1]&&w[0]>w[2]?t[0]:w[1]>w[2]?t[1]:t[2];
       let d=nm([nn[0]+(r()-.5)*.35,nn[1]+(r()-.5)*.35,nn[2]+(r()-.5)*.35]),x=p.slice();const sg=L/7,k0=r(),ex=nm([nn[2],.1,-nn[0]]),ey=nm([nn[1]*ex[2]-nn[2]*ex[1],nn[2]*ex[0]-nn[0]*ex[2],nn[0]*ex[1]-nn[1]*ex[0]]);
@@ -44,7 +44,7 @@ const Fios={cache:{},K:8,raizes:null,
         let al=d;if(c.dir==='frente')al=[nn[0]*.5,nn[1]*.6,nn[2]*.4+.55];
         else if(c.dir==='topete'){const fr=passo(.02,.10,p[2]);al=[nn[0]*.35,.95-.75*f*(1-fr*.4),lerp(-.75,.35-1.5*f,fr)]}
         else if(c.dir==='lado')al=[.95,.25-.9*f,.28-.1*f+nn[2]*.2];
-        else if(c.dir==='solto')al=[nn[0]*(1-f*.8)+Math.sign(p[0]||1)*.25*(1-f),.35-1.9*f,-.62*(1-f*.75)+nn[2]*.15];
+        else if(c.dir==='solto'){const la=p[2]>.03?Math.sign(p[0]+(r()-.5)*.004||1):nn[0]*1.6+(r()-.5)*.5;al=[(nn[0]*.35+la*.26)*(1-f)**1.5-Math.sign(x[0])*.16*f,.2-2.6*f,(-.8+nn[2]*.1)*(1-f)**1.3]}
         else if(c.dir==='coque'){const a_=[0,1.712,-.052];al=nm([a_[0]-x[0],a_[1]-x[1],a_[2]-x[2]])}
         else if(c.dir==='trancas')al=[0,-.1-f*.4,-1];
         const cu=c.dir==='raiz'?.12:.62;d=nm([lerp(d[0],al[0],cu),lerp(d[1],al[1],cu),lerp(d[2],al[2],cu)]);x=soma(x,d,sg);fora(x,1.006+.03*Math.min(1,f*2)*(c.dir==='trancas'?.6:1)+k0*.05*(c.dir==='solto'||c.dir==='coque'?1:0))}
@@ -68,11 +68,11 @@ class Cabeleira{
     const f=positionGeometry.y.div(7),pk=mov(le(k.add(1)).xyz,f).toVar(),kv=max(k.sub(1),0),kp=min(k.add(1),7),tg=normalize(le(kp.add(1)).xyz.sub(le(kv.add(1)).xyz).add(vec3(0,1e-5,0))),P=mundo(pk,1).toVar(),Tw=normalize(mundo(tg,0)).toVar(),dist=length(cameraPosition.sub(P)),lado=normalize(cross(Tw,cameraPosition.sub(P))),lg=max(float(.00042).mul(this.larg),dist.mul(uPix)).mul(mix(1,.35,f.mul(f)));
     m.positionNode=P.add(lado.mul(positionGeometry.x).mul(lg));
     const c=vec3(...CAB.c),raio=normalize(mundo(pk.sub(c).div(vec3(...CAB.r)),0)),vT=vertexStage(Tw),vR=vertexStage(raio),vF=vertexStage(f),rnd=vertexStage(le(1).w),cor_=textureLoad(TEX.jog,ivec2(Ficha.cabelo,ln)).rgb;
-    const T_=normalize(vT),V_=normalize(cameraPosition.sub(positionWorld)),N_=normalize(mix(normalize(vR),V_.sub(T_.mul(dot(V_,T_))),.38));m.normalNode=TSL.transformNormalByViewMatrix?TSL.transformNormalByViewMatrix(N_):transformNormalToView(N_);
+    const T_=normalize(vT),V_=normalize(cameraPosition.sub(positionWorld)),N_=normalize(mix(normalize(vR),V_.sub(T_.mul(dot(V_,T_))),.38));m.normalNode=transformNormalToView(N_);
     const molh=textureLoad(TEX.jog,ivec2(0,ln)).w;m.colorNode=cor_.mul(rnd.mul(.55).add(.72)).mul(mix(.35,1.12,smoothstep(0,.75,vF))).mul(mix(1,.6,molh));
     // brilho anisotrópico em dois lóbulos (Kajiya-Kay) para os refletores principais
     const brilho=(L,k)=>{const H=normalize(L.add(V_)),th=dot(T_,H),s=sqrt(max(th.mul(th).oneMinus(),0));return pow(s,k).mul(smoothstep(-.25,.45,dot(normalize(vR),L)))};
-    U.chaveDir||=uniform(new THREE.Vector3(.5,.7,.5));U.contraDir||=uniform(new THREE.Vector3(-.5,.7,-.5));const esp=(L,k)=>vec3(1,.96,.9).mul(brilho(L,90).mul(.07)).add(cor_.mul(brilho(L,22)).mul(.85)).mul(k);
+    U.chaveDir||=uniform(new THREE.Vector3(.5,.7,.5));U.contraDir||=uniform(new THREE.Vector3(-.5,.7,-.5));const esp=(L,k)=>vec3(1,.96,.9).mul(brilho(L,110).mul(.022)).add(cor_.mul(brilho(L,20)).mul(.9)).mul(k);
     m.emissiveNode=esp(normalize(U.chaveDir),1).add(esp(normalize(U.contraDir),1.15)).mul(smoothstep(.1,.6,vF).mul(.75).add(.25)).mul(rnd.mul(.7).add(.6)).mul(mix(1,1.7,molh)).mul(U.lampada.mul(.5).add(.5));m.roughnessNode=mix(float(.62),.35,molh);
     this.m=new THREE.Mesh(g,m);this.m.frustumCulled=false;this.m.castShadow=false;this.m.receiveShadow=true;this.m.count=0;this.m.userData.semSonda=true;S.add(this.m);this.a=[0,0,0];this.u=[0,0,0];this.est=-1;
   }
@@ -80,7 +80,7 @@ class Cabeleira{
   mostra(v){this.m.visible=v&&(CORTES[this.est]?.topo>0)}
   // campo volumétrico: inércia da cabeça, vento, gravidade relativa, molas e difusão (atrito) entre células vizinhas
   passo(at,dt){
-    if(!this.m.visible||!this.flex.value)return;const h=lim(dt,.004,.034),G=this.G,k=3*4,g=at.G,q=[-g[k],-g[k+1],-g[k+2],g[k+3]],rot=(x,y,z)=>{const tx=2*(q[1]*z-q[2]*y),ty=2*(q[2]*x-q[0]*z),tz=2*(q[0]*y-q[1]*x);return[x+q[3]*tx+q[1]*tz-q[2]*ty,y+q[3]*ty+q[2]*tx-q[0]*tz,z+q[3]*tz+q[0]*ty-q[1]*tx]};
+    if(!this.m.visible||!this.flex.value)return;const h=lim(dt,.004,.034),G=this.G,novo=this.dono!==at||Math.hypot(at.P[9]-this.a[0],at.P[11]-this.a[2])>1.2;if(novo){this.dono=at;this.a=[at.P[9],at.P[10],at.P[11]];this.u=[at.vx,0,at.vz];this.d.fill(0);this.v.fill(0)}const k=3*4,g=at.G,q=[-g[k],-g[k+1],-g[k+2],g[k+3]],rot=(x,y,z)=>{const tx=2*(q[1]*z-q[2]*y),ty=2*(q[2]*x-q[0]*z),tz=2*(q[0]*y-q[1]*x);return[x+q[3]*tx+q[1]*tz-q[2]*ty,y+q[3]*ty+q[2]*tx-q[0]*tz,z+q[3]*tz+q[0]*ty-q[1]*tx]};
     const p=[at.P[9],at.P[10],at.P[11]],v=p.map((x,i)=>lim((x-this.a[i])/h,-12,12)),ac=v.map((x,i)=>lim((x-this.u[i])/h,-45,45));this.a=p;this.u=v;const A=rot(-ac[0]*.45-v[0]*2.1,-ac[1]*.5-v[1]*1.4,-ac[2]*.45-v[2]*2.1),gr=rot(0,-9,0),d=this.d,ve=this.v,G2=G*G,am=Math.exp(-h*4.2),ve2=Math.hypot(v[0],v[2]);gr[1]+=9;
     for(let z=0,i=0;z<G;z++)for(let y=0;y<G;y++)for(let x=0;x<G;x++,i++){const j=i*3,t=Math.sin(at.t*17+x*1.7+y*2.3)*Math.cos(at.t*11-z*1.9)*ve2*1.3;
       for(let c=0;c<3;c++){const a=j+c,l=x?d[a-3]:d[a],r=x<G-1?d[a+3]:d[a],b=y?d[a-3*G]:d[a],e=y<G-1?d[a+3*G]:d[a],f=z?d[a-3*G2]:d[a],o=z<G-1?d[a+3*G2]:d[a],lap=(l+r+b+e+f+o)/6-d[a];ve[a]=(ve[a]+(A[c]+gr[c]*.6+t*(c===1?.4:1)-d[a]*62+lap*190)*h)*am}}

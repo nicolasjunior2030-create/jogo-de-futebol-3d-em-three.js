@@ -50,7 +50,9 @@ out=np.zeros((Ht,Wd,3),np.float32); out[ok]=np.c_[brow,beard,sc]
 for c in range(3):
     o=out[...,c]; idx=ndi.distance_transform_edt(~ok,return_distances=False,return_indices=True); out[...,c]=o[idx[0],idx[1]]
 out[...,2]=ndi.gaussian_filter(out[...,2],3); out[...,1]=ndi.gaussian_filter(out[...,1],3)
-Image.fromarray((np.clip(out,0,1)*255).astype(np.uint8)).save(OUTD+'mask.webp',quality=82,method=6); print('mask',os.path.getsize(OUTD+'mask.webp')//1024,'KB')
+from scipy import ndimage as _nd   # sobrancelha mais cheia: dilata, suaviza e reforça o canal R
+_y,_x=np.mgrid[-3:4,-3:4]; out[...,0]=np.clip(_nd.gaussian_filter(_nd.grey_dilation(np.clip(out[...,0],0,1),footprint=(_x**2/9.+_y**2/4.)<=1.05),1.1)*1.75,0,1)
+Image.fromarray((np.clip(out,0,1)*255).astype(np.uint8)).save(OUTD+'mask.webp',quality=88,method=6); print('mask',os.path.getsize(OUTD+'mask.webp')//1024,'KB')
 # ---- normal da camisa/calção (v>.29)
 nm=Image.open(X+'clothes/male_casualsuit06/male_casualsuit06_normal.png').convert('RGB'); H0=int((1-.985)*2048); H1=int((1-.29)*2048); nm=nm.crop((0,H0,2048,H1)).resize((1024,int(1024*(H1-H0)/2048)),Image.LANCZOS); print('normal',nm.size,(H0/2048,H1/2048)); nm.save(OUTD+'clothN.webp',quality=86,method=6); print(os.path.getsize(OUTD+'clothN.webp')//1024,'KB')
 la=Image.open(X+'eyelashes/eyelashes01/eyelashes01.png').convert('RGBA').split()[3].resize((256,256),Image.LANCZOS); la.save(OUTD+'lash.png',optimize=True); print('lash',os.path.getsize(OUTD+'lash.png')//1024,'KB')

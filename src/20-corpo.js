@@ -9,6 +9,9 @@ async function carregaCorpo(){
   const n=J.nv,pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv_=new Float32Array(n*2),il=(s,c)=>{const o=new Uint8Array(n*c);for(let k=0;k<c;k++)for(let i=0;i<n;i++)o[i*c+k]=s[k*n+i];return o};
   for(let i=0;i<n;i++){for(let k=0;k<3;k++)pos[i*3+k]=J.bmin[k]+A.pos[k*n+i]/65535*(J.bmax[k]-J.bmin[k]);uv_[i*2]=A.uv[i]/65535;uv_[i*2+1]=A.uv[n+i]/65535;
     let x=A.nor[i]/32767,y=A.nor[n+i]/32767,z=1-Math.abs(x)-Math.abs(y);if(z<0){const a=(1-Math.abs(y))*(x<0?-1:1),c=(1-Math.abs(x))*(y<0?-1:1);x=a;y=c}const l=Math.hypot(x,y,z);nor[i*3]=x/l;nor[i*3+1]=y/l;nor[i*3+2]=z/l}
+  // pele que a camisa sempre cobre (alto dos ombros): sai da lista para não atravessar o tecido
+  const coberta=i=>{const x=Math.abs(pos[i*3]),y=pos[i*3+1];return x>.121&&(x-.21)*.66-(y-1.407)*.75<.115&&y>1.2&&y<1.54};
+  for(const k of['i_hero_skin','i_a_skin','i_b_skin']){const I=A[k],o=[];for(let i=0;i<I.length;i+=3)if(!(coberta(I[i])&&coberta(I[i+1])&&coberta(I[i+2])))o.push(I[i],I[i+1],I[i+2]);A[k]=Uint16Array.from(o)}
   Object.assign(Corpo,{J,A,n,nh:J.nh,pos,nor,uv:uv_,ski:il(A.ski,4),skw:il(A.skw,4),aux:il(A.aux,4),piv:J.piv,pai:J.par});
   const B=(a,c,nz)=>new THREE.BufferAttribute(a,c,nz);Corpo.at={position:B(pos,3),normal:B(nor,3),uv:B(uv_,2),ski:B(Corpo.ski,4,true),skw:B(Corpo.skw,4,true),aux:B(Corpo.aux,4,true)};
   // deltas dos morphs em textura: 4 rostos + 5 expressões
@@ -50,8 +53,8 @@ const _amostraMask=(u)=>{const m=vec2(u.x.sub(.63).div(.37),float(.87).sub(u.y).
 function matPele(heroi,op={}){
   const m=heroi?new THREE.MeshSSSNodeMaterial():new THREE.MeshStandardNodeMaterial(),F=prepara(m,pelePosicao({pesos:4,morph:true,sobCamisa:true})),u=F.uv,uf=vec2(u.x,u.y.oneMinus()),d=lerJog(F,0),mk=_amostraMask(u).toVar(),g=lerJog(F,Ficha.morph+2),cab=lerJog(F,Ficha.cabelo),ao_=varying(F.aux.w);
   const c0=mix(texture(TEX.peleC,uf).rgb,texture(TEX.peleE,uf).rgb,d.x),fio=texture(TEX.ruido,u.mul(vec2(46,30))).g,pont=smoothstep(.35,.75,texture(TEX.ruido,u.mul(38)).b);
-  const sob=mk.x.mul(fio.mul(.7).add(.62)).mul(g.y),bar=mk.y.mul(g.z).mul(pont.mul(.55).add(.55)),cou=mk.z.mul(g.w).mul(fio.mul(.5).add(.6)),pelo=cab.rgb.mul(.55);
-  const cd=mix(vec3(luminance(c0)),c0,.84),c1=mix(cd,cd.mul(vec3(1.09,.93,.9)),d.y),c2=mix(c1,pelo,sat(sob).mul(.86)),c3=mix(c2,pelo.mul(.8).add(c1.mul(.12)),sat(bar)),c4=mix(c3,pelo.mul(.7).add(c1.mul(.06)),sat(cou));
+  const sob=mk.x.mul(fio.mul(.7).add(.62)).mul(g.y),bar=mk.y.mul(g.z).mul(pont.mul(.55).add(.55)),cou=mk.z.mul(g.w).mul(fio.mul(.5).add(.6)),pelo=cab.rgb.mul(.4);
+  const cd=mix(vec3(luminance(c0)),c0,.76).mul(.84),c1=mix(cd,cd.mul(vec3(1.09,.93,.9)),d.y),c2=mix(c1,pelo,sat(sob.mul(1.25)).mul(.95)),c3=mix(c2,pelo.mul(.8).add(c1.mul(.12)),sat(bar)),c4=mix(c3,pelo.mul(.7).add(c1.mul(.06)),sat(cou));
   const pr=varying(F.rest),ex=lerJog(F,Ficha.extra),luva=smoothstep(.86,.89,anteS(pr)).mul(ex.y),manga=smoothstep(.12,.14,bracoS(pr)).mul(smoothstep(.93,.9,anteS(pr))).mul(step(pr.y,1.42)).mul(ex.z),veste=max(luva,manga);
   const cg=mix(lerJog(F,4).rgb,mix(vec3(.9),lerJog(F,Ficha.chuteira).rgb,step(.5,fract(pr.z.mul(26)))),luva);
   m.colorNode=mix(c4,cg,veste).mul(ao_.mul(.35).add(.65));
