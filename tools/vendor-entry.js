@@ -1,9 +1,9 @@
-export * as THREE from 'three/webgpu';
-export * as TSL from 'three/tsl';
-export { bloom } from 'three/addons/tsl/display/BloomNode.js';
-export { ao } from 'three/addons/tsl/display/GTAONode.js';
-export { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
-export { fxaa } from 'three/addons/tsl/display/FXAANode.js';
-export { smaa } from 'three/addons/tsl/display/SMAANode.js';
-export { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
-export { RectAreaLightTexturesLib } from 'three/addons/lights/RectAreaLightTexturesLib.js';
+// ponto de entrada do pacote da Three.js embutido na página (variável global V)
+import * as THREE from 'three/webgpu';
+import * as TSL from 'three/tsl';
+import {bloom} from 'three/addons/tsl/display/BloomNode.js';
+import {ao} from 'three/addons/tsl/display/GTAONode.js';
+import {fxaa} from 'three/addons/tsl/display/FXAANode.js';
+import {smaa} from 'three/addons/tsl/display/SMAANode.js';
+import {RectAreaLightTexturesLib} from 'three/addons/lights/RectAreaLightTexturesLib.js';
+export {THREE,TSL,bloom,ao,fxaa,smaa,RectAreaLightTexturesLib};

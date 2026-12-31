@@ -1,0 +1,8 @@
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#05070d;color:#f3f1ea;overflow:hidden;font:400 16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+#tela{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#carga{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:#05070d;z-index:50;transition:opacity .5s}
+#carga.fim{opacity:0;pointer-events:none}
+#carga .marca{font-size:clamp(30px,7vw,58px);letter-spacing:-.02em}
+#carga .trilho{width:min(320px,70vw);height:4px;background:#ffffff1f;margin:auto}
+#carga .trilho i{display:block;height:100%;width:0;background:#e3122b;transition:width .25s}
