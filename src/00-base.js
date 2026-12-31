@@ -44,4 +44,4 @@ function texturaRuido(n=512){
   const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);return acabaTex(t,{repete:true,aniso:8});
 }
 const TEX={};
-const U={t:uniform(0),molhado:uniform(0),chuva:uniform(0),noite:uniform(1),foco:uniform(new THREE.Vector3()),corte:uniform(0),pisa:uniformArray(Array.from({length:8},()=>new THREE.Vector4(0,0,0,0)),'vec4')};
+const U={t:uniform(0),molhado:uniform(0),chuva:uniform(0),noite:uniform(1),foco:uniform(new THREE.Vector3()),pix:uniform(.0012),corte:uniform(0),pisa:uniformArray(Array.from({length:8},()=>new THREE.Vector4(0,0,0,0)),'vec4')};

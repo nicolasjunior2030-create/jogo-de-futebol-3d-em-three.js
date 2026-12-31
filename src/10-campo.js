@@ -51,14 +51,15 @@ function criaCampo(){
     const r=length(p.sub(U.foco.xz)),vivo=smoothstep(uOut,uOut.mul(.72),r.add(h3.mul(uOut).mul(.22))).mul(smoothstep(uIn.mul(.72),uIn,r.add(h4.sub(.5).mul(uIn).mul(.2)).add(.001))).toVar();
     // jogadores e bola abrem a grama: xy = direção do empurrão, z = quanto achata
     const abre=Fn(([p])=>{const e=vec3(0).toVar();Loop({start:0,end:8,type:'int',condition:'<'},({i})=>{const c=U.pisa.element(i),v=p.sub(c.xy),k=smoothstep(c.z,c.z.mul(.25),length(v)).mul(c.w).toVar();e.assign(vec3(e.xy.add(normalize(v.add(1e-4)).mul(k)),max(e.z,k)))});return e})(p).toVar(),empurra=abre.xy,achata=abre.z;
-    const a=h3.mul(TAU),dir=vec2(cos(a),sin(a)),H=mix(.62,1.22,h4).mul(alt).mul(vivo).mul(achata.mul(-.72).add(1)).toVar();
+    const a=h3.mul(TAU),dir=vec2(cos(a),sin(a)),H=mix(.62,1.22,h4).mul(alt).mul(vivo).mul(achata.mul(-.72).add(1)).mul(smoothstep(3.1,1.7,length(vec3(p.x,0,p.y).sub(cameraPosition)).mul(U.pix).div(larg))).toVar();
     const vento=sin(U.t.mul(1.9).add(p.x.mul(.55)).add(p.y.mul(.8))).mul(.09).add(sin(U.t.mul(4.3).add(h1.mul(9))).mul(.035));
     const lado=vec2(dir.y.negate(),dir.x),curva=lado.mul(h2.mul(.85).sub(.12)).add(vec2(vento,vento.mul(.4))).add(empurra.mul(.9)).mul(t.mul(t)).mul(H);
-    const lar=positionLocal.x.mul(larg).mul(mix(.75,1.25,h1)).mul(vivo.greaterThan(.001).select(1,0));
+    const dCam=length(vec3(p.x,0,p.y).sub(cameraPosition)).toVar(),larPx=dCam.mul(U.pix).mul(.95),longe=smoothstep(.9,2.6,larPx.div(larg)).toVar();
+    const lar=positionLocal.x.mul(max(float(larg).mul(mix(.75,1.25,h1)),min(larPx,larg*2.4))).mul(vivo.greaterThan(.001).select(1,0));
     const xz=p.add(dir.mul(lar)).add(curva);m.positionNode=vec3(xz.x,t.mul(H),xz.y);
     m.normalNode=transformNormalToView(vertexStage(normalize(vec3(curva.x.mul(9),1,curva.y.mul(9)))));
     const pintada=smoothstep(.075,.05,distLinha(p)),c=mix(corRelva(p,2).mul(mix(.74,1.42,h2)).mul(mix(vec3(1),vec3(1.22,1.05,.62),h1.mul(h1).mul(.55))),TINTA.mul(1.02),pintada.mul(step(.12,h3)));
-    m.colorNode=vertexStage(c.mul(mix(.3,1.62,pow(positionGeometry.y,.75))));
+    m.colorNode=vertexStage(c.mul(mix(mix(.3,1.62,pow(positionGeometry.y,.75)),1.02,longe)));
     const M=new THREE.Mesh(lamina(seg),m);M.frustumCulled=false;M.receiveShadow=true;
     M.ajusta=(n,raioIn,raio)=>{const l=Math.floor(Math.sqrt(n));M.count=l*l;uLado.value=l;uOut.value=raio;uIn.value=raioIn;uCel.value=raio*2/l};return M};
   const g0=anel(3,.0095,.046),g1=anel(2,.024,.05);G.add(g0,g1);

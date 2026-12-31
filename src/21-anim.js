@@ -26,6 +26,7 @@ function espelha(p,o){for(let j=0;j<16;j++){const a=_troca[j]*4,k=j*4;o.q[k]=p.q
 const mulQ=(o,k,a,i,b,j)=>{const x=a[i],y=a[i+1],z=a[i+2],w=a[i+3],X=b[j],Y=b[j+1],Z=b[j+2],W=b[j+3];o[k]=w*X+x*W+y*Z-z*Y;o[k+1]=w*Y-x*Z+y*W+z*X;o[k+2]=w*Z+x*Y-y*X+z*W;o[k+3]=w*W-x*X-y*Y-z*Z};
 const _p1=novaPose(),_p2=novaPose(),_p3=novaPose(),_qa=new Float32Array(4),_qb=new Float32Array(4),_qc=new Float32Array(4);
 const euQ=(o,x,y,z)=>{const a=Math.cos(x/2),b=Math.sin(x/2),c=Math.cos(y/2),d=Math.sin(y/2),e=Math.cos(z/2),f=Math.sin(z/2);o[0]=b*c*e+a*d*f;o[1]=a*d*e-b*c*f;o[2]=a*c*f-b*d*e;o[3]=a*c*e+b*d*f;return o};   // ordem YXZ
+const _v3a={x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;return this}},_v3b={..._v3a};
 const MASC_BRACOS=0b1111110000,MASC_TRONCO=0b1111111110;
 
 class Ator{
@@ -54,7 +55,7 @@ class Ator{
     let ty=0,tp=0;if(this.alvo){const X=this.alvo.x-this.x,Y=this.alvo.y-1.6*this.esc,Z=this.alvo.z-this.z,lx=X*cy-Z*sy,lz=X*sy+Z*cy;ty=Math.atan2(lx,lz);const lo=Math.abs(ty)>2.2;ty=lo?0:lim(ty,-1.15,1.15);tp=lo?0:lim(Math.atan2(Y,Math.hypot(lx,lz)),-.62,.7)}
     this.cabY=amort(this.cabY,ty,7,dt);this.cabP=amort(this.cabP,tp,7,dt);
     // ---- cinemática direta ----
-    const s=this.esc,G=this.G,P=this.P,V=Corpo.piv,pai=Corpo.pai,D=TEX.ossos.image.data,o0=this.id*NOSSOS*12;
+    const s=this.esc,G=this.G,P=this.P,V=Corpo.piv,pai=Corpo.pai;
     euQ(_qa,this.arf,this.yaw,0);euQ(_qb,0,0,this.inc);mulQ(_qc,0,_qa,0,_qb,0);mulQ(G,0,_qc,0,p.q,0);
     P[0]=this.x+(p.r[0]*cy+p.r[2]*sy)*s;P[1]=this.y+p.r[1]*s;P[2]=this.z+(-p.r[0]*sy+p.r[2]*cy)*s;
     for(let k=1;k<16;k++){const a=pai[k],i=k*4,j=a*4;mulQ(G,i,G,j,p.q,i);
@@ -62,14 +63,30 @@ class Ator{
       if(k===3){euQ(_qa,-this.cabP,this.yaw+this.cabY,0);const w=(this.alvo?.82:.35)*livre,g=G[i]*_qa[0]+G[i+1]*_qa[1]+G[i+2]*_qa[2]+G[i+3]*_qa[3]<0?-w:w;let l=0;for(let c=0;c<4;c++){G[i+c]=G[i+c]*(1-w)+_qa[c]*g;l+=G[i+c]**2}l=1/Math.sqrt(l);for(let c=0;c<4;c++)G[i+c]*=l}
       const ox=(V[k][0]-V[a][0])*s,oy=(V[k][1]-V[a][1])*s,oz=(V[k][2]-V[a][2])*s,x=G[j],y=G[j+1],z=G[j+2],w=G[j+3],tx=2*(y*oz-z*oy),ty_=2*(z*ox-x*oz),tz=2*(x*oy-y*ox);
       P[k*3]=P[a*3]+ox+w*tx+y*tz-z*ty_;P[k*3+1]=P[a*3+1]+oy+w*ty_+z*tx-x*tz;P[k*3+2]=P[a*3+2]+oz+w*tz+x*ty_-y*tx}
-    for(let k=0;k<16;k++){const i=k*4,x=G[i],y=G[i+1],z=G[i+2],w=G[i+3],r=[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)],v_=V[k];
-      for(let l=0;l<3;l++){const a=r[l*3]*s,b=r[l*3+1]*s,c=r[l*3+2]*s,d=o0+k*12+l*4;D[d]=a;D[d+1]=b;D[d+2]=c;D[d+3]=P[k*3+l]-(a*v_[0]+b*v_[1]+c*v_[2])}}
+    this.escreve();
     // ---- rosto: piscar, esforço e expressão ----
     this.pisca-=dt;if(this.pisca<-.16)this.pisca=1.4+Math.random()*3.8;const bl=this.pisca<0?Math.sin(PI*lim(-this.pisca/.16,0,1)):0,ex=this.exprA;for(let i=0;i<4;i++)ex[i]=amort(ex[i],this.expr[i],6,dt);
     const F=TEX.jog.image.data,f=this.id*LJOG*4;F[f+8]=bl;F[f+9]=ex[0]+this.esf*(.22+.13*Math.sin(this.t*5.2));F[f+10]=ex[1];F[f+11]=ex[2]+this.esf*.35;F[f+12]=ex[3];
     F[f+Ficha.vento*4]=this.vx;F[f+Ficha.vento*4+1]=0;F[f+Ficha.vento*4+2]=this.vz;F[f+Ficha.vento*4+3]=.22+Math.min(1,v/6);F[f+Ficha.olhar*4]=lim(ty-this.cabY,-.5,.5);F[f+Ficha.olhar*4+1]=lim(tp-this.cabP,-.35,.35);
   }
+  // rotações e posições dos ossos -> matrizes na textura lida pela placa de vídeo
+  escreve(){
+    const s=this.esc,G=this.G,P=this.P,V=Corpo.piv,D=TEX.ossos.image.data,o0=this.id*NOSSOS*12;
+    for(let k=0;k<16;k++){const i=k*4,x=G[i],y=G[i+1],z=G[i+2],w=G[i+3],v=V[k],o=o0+k*12;
+      const a0=(1-2*(y*y+z*z))*s,b0=2*(x*y-w*z)*s,c0=2*(x*z+w*y)*s,a1=2*(x*y+w*z)*s,b1=(1-2*(x*x+z*z))*s,c1=2*(y*z-w*x)*s,a2=2*(x*z-w*y)*s,b2=2*(y*z+w*x)*s,c2=(1-2*(x*x+y*y))*s;
+      D[o]=a0;D[o+1]=b0;D[o+2]=c0;D[o+3]=P[k*3]-(a0*v[0]+b0*v[1]+c0*v[2]);D[o+4]=a1;D[o+5]=b1;D[o+6]=c1;D[o+7]=P[k*3+1]-(a1*v[0]+b1*v[1]+c1*v[2]);D[o+8]=a2;D[o+9]=b2;D[o+10]=c2;D[o+11]=P[k*3+2]-(a2*v[0]+b2*v[1]+c2*v[2])}
+  }
   osso(k,o){o.set(this.P[k*3],this.P[k*3+1],this.P[k*3+2]);return o}
+  // centro da bola quando segurada: meio das palmas, um pouco à frente
+  maos(o){const a=_v3a,b=_v3b;this.ponto(OSSO.maoE,.035,-.075,.045,a);this.ponto(OSSO.maoD,-.035,-.075,.045,b);return o.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)}
   // ponto preso a um osso: deslocamento em metros no referencial do osso
   ponto(k,x,y,z,o){const G=this.G,i=k*4,a=G[i],b=G[i+1],c=G[i+2],w=G[i+3],tx=2*(b*z-c*y),ty=2*(c*x-a*z),tz=2*(a*y-b*x);o.set(this.P[k*3]+x+w*tx+b*tz-c*ty,this.P[k*3+1]+y+w*ty+c*tx-a*tz,this.P[k*3+2]+z+w*tz+a*ty-b*tx);return o}
+}
+// ponto de contato de cada trecho no instante do evento, no referencial do jogador (x = esquerda dele, z = frente)
+function calibraAnim(){
+  const a=new Ator(MAXJ-1),v={x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;return this}},mede=(nome,f)=>{const c=Anim.c[nome];a.ac=a.saindo=null;a.cabY=a.cabP=0;a.acao(nome,{de:c.ev,vel:0,entrada:0,trava:true});a.atualiza(1e-4);c.toque=f()};
+  for(const n of['chute','bomba','passe'])mede(n,()=>{a.ponto(OSSO.peD,-.01,-.035,.10,v);return[v.x,v.y,v.z]});
+  for(const n of['cabeca','salto','alta'])mede(n,()=>{a.ponto(OSSO.cabeca,0,.17,.11,v);return[v.x,v.y,v.z]});
+  const maos=()=>{a.maos(v);return[v.x,v.y,v.z]};for(const n of['mergulho','rasteiro','encaixe','apanha','joga','lateral','segura','alta'])if(Anim.c[n].ev||n==='segura'){const t=Anim.c[n].toque;mede(n,maos);if(n==='alta')Anim.c[n].cab=t}
+  for(const n of['mergulho','rasteiro','carrinho']){const c=Anim.c[n],i=Math.min(c.n-1,Math.round(c.ev*c.fps)),R=c.R;c.alc=[R[i*3]-R[0],R[i*3+2]-R[2]];c.fim=[R[c.n*3-3]-R[0],R[c.n*3-1]-R[2]]}
 }

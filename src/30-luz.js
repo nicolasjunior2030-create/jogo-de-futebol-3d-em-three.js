@@ -12,7 +12,7 @@ function criaLuz(R,S,est,campo){
   L.areas=[];const area=()=>{if(L.areas.length)return;THREE.RectAreaLightNode.setLTC(RectAreaLightTexturesLib.init());for(const z of[-1,1]){const a=new THREE.RectAreaLight('#fff5e6',5.5,70,3);a.position.set(0,33,z*38);a.lookAt(0,0,z*4);G.add(a);L.areas.push(a)}};
   const env={v:null,t:0,pm:new THREE.PMREMGenerator(R)};
   U.nevoaCor=uniform(new THREE.Color(.03,.04,.066));U.nevoaDens=uniform(.006);
-  const dist=positionView.z.negate();S.fogNode=fog(U.nevoaCor.mul(mix(.75,1.25,smoothstep(-10,30,positionWorld.y))),dist.mul(U.nevoaDens).pow2().negate().exp().oneMinus().mul(.55).add(dist.mul(U.nevoaDens).negate().exp().oneMinus().mul(.45)));
+  const dist=positionView.z.negate();S.fogNode=fog(U.nevoaCor.mul(mix(.75,1.25,smoothstep(-10,30,positionWorld.y))),dist.mul(U.nevoaDens).pow2().negate().exp().oneMinus().mul(.55).add(dist.mul(U.nevoaDens).negate().exp().oneMinus().mul(.45)).mul(mix(1,.62,smoothstep(5,16,cameraPosition.y))));
 
   // ---- feixes de luz cortando a névoa ----
   const nF=Math.min(Q.feixes,est.focos.length),v=[],nn=[],w=[],ix=[];
@@ -23,7 +23,7 @@ function criaLuz(R,S,est,campo){
   U.feixe=uniform(1);const fm=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false});
   {const V_=normalize(cameraPosition.sub(positionWorld)),bd=pow(abs(dot(normalize(normalWorldGeometry_()),V_)),2.6),t=uv().x,q=positionWorld,fum=texture(TEX.ruido,q.xy.add(q.zx.mul(.6)).mul(.021).add(vec2(U.t.mul(.006),U.t.mul(-.004)))).r.mul(1.5).sub(.18);
    const cal=pow(t.oneMinus(),1.7).mul(smoothstep(0,.03,t)).mul(bd).mul(sat(fum)).mul(smoothstep(2,16,length(cameraPosition.sub(q)))).mul(smoothstep(-.5,5,q.y));
-   fm.colorNode=vec3(1,.95,.86).mul(cal).mul(U.feixe).mul(U.lampada).mul(U.chuva.mul(.75).add(1)).mul(.2);fm.opacityNode=float(1);}
+   fm.colorNode=vec3(1,.95,.86).mul(cal).mul(U.feixe).mul(U.lampada).mul(U.chuva.mul(.75).add(1)).mul(mix(.2,.085,smoothstep(5,16,cameraPosition.y)));fm.opacityNode=float(1);}
   const feixes=new THREE.Mesh(g,fm);feixes.frustumCulled=false;feixes.renderOrder=6;S.add(feixes);L.feixes=feixes;
   // halo suave em volta de cada conjunto de refletores
   const hm=new THREE.SpriteNodeMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});hm.colorNode=vec3(1,.95,.88).mul(pow(sat(length(uv().sub(.5)).mul(2).oneMinus()),2.6)).mul(U.lampada).mul(U.feixe).mul(U.chuva.mul(.5).add(1)).mul(.26);
