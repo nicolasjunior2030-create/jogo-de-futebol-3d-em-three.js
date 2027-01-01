@@ -37,8 +37,8 @@ function criaLuz(R,S,est,campo){
   chuva.frustumCulled=false;chuva.count=Q.chuva;L.cenaChuva=new THREE.Scene();L.cenaChuva.add(chuva);L.gotas=chuva;
   const resp=new THREE.Mesh(new THREE.PlaneGeometry(1,1).translate(0,.5,0),new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));
   {const m=resp.material,f=instanceIndex.toFloat(),T_=U.t.mul(2.6).add(hash(instanceIndex)),cic=floor(T_),vida=fract(T_).toVar(),h=k=>hash(instanceIndex.add(cic.toUint().mul(7919)).add(uint(k*31337))),p=U.foco.xz.add(vec2(h(1),h(2)).sub(.5).mul(30)),base=vec3(p.x,.012,p.y),lado=normalize(cross(vec3(0,1,0),cameraPosition.sub(base))),esc=mix(.05,.1,h(3)).mul(vida.mul(.8).add(.35));void f;
-   m.positionNode=base.add(lado.mul(positionLocal.x.mul(esc).mul(1.7))).add(vec3(0,positionLocal.y.mul(esc),0));const x=uv().x.sub(.5).mul(2),y=uv().y,cor_=abs(y.sub(abs(x).mul(.85))).toVar();
-   m.colorNode=vec3(.8,.9,1).mul(smoothstep(.22,.02,cor_).add(smoothstep(.12,0,abs(x)).mul(smoothstep(1,.2,y)).mul(.6))).mul(vida.oneMinus()).mul(U.chuva).mul(.5);}
+   m.positionNode=base.add(lado.mul(positionLocal.x.mul(esc).mul(1.7))).add(vec3(0,positionLocal.y.mul(esc),0));const x=uv().x.sub(.5).mul(2),y=uv().y,anel=smoothstep(.13,.02,abs(length(vec2(x,y.sub(.13).mul(3.4))).sub(vida.mul(.62)).sub(.06))),pingo=(d,a,k)=>smoothstep(.1,.03,length(vec2(x.sub(vida.mul(d).mul(h(k).mul(.5).add(.6))),y.sub(.1).sub(vida.mul(vida.oneMinus()).mul(a).mul(h(k+1).mul(.9).add(.7)))).mul(vec2(1.3,1))));
+   m.colorNode=vec3(.8,.9,1).mul(anel.mul(.42).add(pingo(-.85,2.1,5)).add(pingo(-.25,3,7)).add(pingo(.4,2.6,9)).add(pingo(.95,1.8,11))).mul(vida.oneMinus()).mul(U.chuva).mul(.5);}
   resp.frustumCulled=false;resp.count=Math.floor(Q.chuva*.16);resp.renderOrder=7;S.add(resp);L.respingos=resp;
 
   // ---- ajustes ----

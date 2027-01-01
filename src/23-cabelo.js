@@ -16,8 +16,8 @@ const CORES_CABELO=[['Preto','#0b0806'],['Castanho-escuro','#24140b'],['Castanho
 const CAB={c:[0,1.665,.038],r:[.079,.095,.092]};   // elipsoide do crânio
 U.cortes=uniformArray(CORTES.flatMap(c=>[new THREE.Vector4(c.topo,c.lado,c.y0,c.y1),new THREE.Vector4(c.moic||0,c.vol||0,c.cacho||0,c.dir==='solto'||c.dir==='coque'||c.dir==='trancas'?1:0)]),'vec4');
 // comprimento do cabelo num ponto do couro cabeludo (mesma fórmula na GPU e na CPU)
-const compGPU=Fn(([p,e])=>{const a=U.cortes.element(e.mul(2)),b=U.cortes.element(e.mul(2).add(1)),l=mix(a.y,a.x,smoothstep(a.z,a.w,p.y.add(max(p.z.sub(.07),0).mul(.35))));return min(l,mix(float(.034),.09,b.y)).mul(select(b.x.greaterThan(0),mix(1,smoothstep(b.x.mul(1.25),b.x.mul(.7),abs(p.x)),step(1.655,p.y)),1))});
-function compCPU(c,x,y,z){let l=lerp(c.lado,c.topo,passo(c.y0,c.y1,y+Math.max(z-.07,0)*.35));if(c.moic&&y>1.655)l*=Math.max(.06,passo(c.moic*1.25,c.moic*.7,Math.abs(x)));return l}
+const compGPU=Fn(([p,e])=>{const a=U.cortes.element(e.mul(2)),b=U.cortes.element(e.mul(2).add(1)),l=mix(a.y,a.x,smoothstep(a.z,a.w,p.y.add(max(p.z.sub(.07),0).mul(.35))));const v=min(l,mix(float(.034),.09,b.y));return max(min(v,a.y),v.mul(select(b.x.greaterThan(0),mix(1,smoothstep(b.x.mul(1.25),b.x.mul(.7),abs(p.x)),step(1.655,p.y)),1)))});
+function compCPU(c,x,y,z){let l=lerp(c.lado,c.topo,passo(c.y0,c.y1,y+Math.max(z-.07,0)*.35));if(c.moic&&y>1.655)l=Math.max(Math.min(l,c.lado),l*passo(c.moic*1.25,c.moic*.7,Math.abs(x)));return l}
 const estiloDe=ln=>textureLoad(TEX.jog,ivec2(Ficha.cabelo,ln)).w.add(.5).toInt();
 // de longe: o próprio couro cabeludo cresce até o volume do cabelo
 const topete=(p,n,ln)=>{const m=_amostraMaskV(uv());return p.add(n.mul(compGPU(p,estiloDe(ln)).mul(m)))};
@@ -36,20 +36,21 @@ const Fios={cache:{},K:8,raizes:null,
     const nm=v=>{const l=Math.hypot(...v)||1;return[v[0]/l,v[1]/l,v[2]/l]},soma=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
     while(n<N&&tent++<N*6){
       const q=r()*this.soma;let a=0,b=T.length-1;while(a<b){const m=a+b>>1;if(T[m][3]<q)a=m+1;else b=m}const t=T[a];let u=r(),v=r();if(u+v>1){u=1-u;v=1-v}const w=[1-u-v,u,v],p=[0,0,0],no=[0,0,0],uv_=[0,0];for(let k=0;k<3;k++){const i=t[k];for(let j=0;j<3;j++){p[j]+=P[i*3+j]*w[k];no[j]+=Nn[i*3+j]*w[k]}uv_[0]+=Corpo.uv[i*2]*w[k];uv_[1]+=Corpo.uv[i*2+1]*w[k]}
-      const m=this.mask(uv_[0],uv_[1],2);if(m<.12||r()>m*1.6||p[2]>.085&&p[1]<1.69||p[1]<1.628&&p[2]>.012)continue;const nn=nm(no);let L=compCPU(c,p[0],p[1],p[2])*(.72+.4*r())*Math.min(1,.4+m)*(c.vol||c.dir==='solto'?1:.25+.75*passo(1.595,1.645,p[1]));if(L<.0015)continue;
+      const m=this.mask(uv_[0],uv_[1],2),bo=passo(.10,.85,m);if(m<.10||r()>m*m*1.5+.06||p[2]>.085&&p[1]<1.69-r()*.006||p[1]<1.634&&p[2]>(c.dir==='solto'||c.vol?.012:-.02))continue;const nn=nm(no),me=k=>{const s=Math.sin(Math.floor(p[0]/.0075)*127.1+Math.floor(p[1]/.0075)*311.7+Math.floor(p[2]/.0075)*74.7+k*19.3)*43758.5453;return s-Math.floor(s)},j1=me(1)-.5,j2=me(2)-.5;let L=compCPU(c,p[0],p[1],p[2])*(.72+.4*r())*(.84+.32*me(3))*lerp(.3+.6*r(),1,bo)*(c.vol||c.dir==='solto'?1:.25+.75*passo(1.595,1.645,p[1]));if(c.dir==='lado')L*=1-.42*passo(.03,.07,p[0]);if(L<.0015)continue;
       if(c.dir==='trancas'){const pas=.0165,x0=Math.round(p[0]/pas)*pas;if(Math.abs(p[0]-x0)>.0044)continue;p[0]=x0+(p[0]-x0)*.5}
       const ang=r()*TAU,o=((n/112|0)*W+(n%112)*9)*4;D[o]=p[0];D[o+1]=p[1];D[o+2]=p[2];D[o+3]=w[0]>w[1]&&w[0]>w[2]?t[0]:w[1]>w[2]?t[1]:t[2];
       let d=nm([nn[0]+(r()-.5)*.35,nn[1]+(r()-.5)*.35,nn[2]+(r()-.5)*.35]),x=p.slice();const sg=L/7,k0=r(),ex=nm([nn[2],.1,-nn[0]]),ey=nm([nn[1]*ex[2]-nn[2]*ex[1],nn[2]*ex[0]-nn[0]*ex[2],nn[0]*ex[1]-nn[1]*ex[0]]);
       for(let k=0;k<8;k++){const f=k/7;if(k){
         let al=d;if(c.dir==='frente')al=[nn[0]*.5,nn[1]*.6,nn[2]*.4+.55];
         else if(c.dir==='topete'){const fr=passo(.02,.10,p[2]);al=[nn[0]*.3,lerp(.34,.86,fr)-.95*f*(1-fr*.3),lerp(-.95,.3-1.9*f,fr)]}
-        else if(c.dir==='lado')al=[.95,.25-.9*f,.28-.1*f+nn[2]*.2];
+        else if(c.dir==='lado'){const q=passo(-.01,.055,x[0]);al=[.95-1.05*q,.25-.9*f-.75*q,.28-.1*f+nn[2]*.2-.25*q]}
         else if(c.dir==='solto'){const la=p[2]>.03?Math.sign(p[0]+(r()-.5)*.004||1):nn[0]*1.6+(r()-.5)*.5;al=[(nn[0]*.35+la*.26)*(1-f)**1.5-Math.sign(x[0])*.16*f,.2-2.6*f,(-.8+nn[2]*.1)*(1-f)**1.3]}
         else if(c.dir==='coque'){const a_=[0,1.712,-.052];al=nm([a_[0]-x[0],a_[1]-x[1],a_[2]-x[2]])}
         else if(c.dir==='trancas')al=[0,-.1-f*.4,-1];
+        const sd=c.lado<.02&&c.dir!=='raiz'&&L<.022?passo(.022,.013,L)*passo(.5,.85,Math.abs(nn[0]))*passo(1.712,1.675,p[1]):0;if(sd)al=[lerp(al[0],nn[0]*.28,sd),lerp(al[1],-.9,sd),lerp(al[2],-.2,sd)];if(c.dir==='frente'||c.dir==='topete'||c.dir==='lado'){const a_=j1*.6+(r()-.5)*.5*(1-bo),b_=j2*.3,q=a_*nn[0]+b_*nn[1];al=[al[0]+a_-nn[0]*q,al[1]+b_-nn[1]*q+.2*(1-bo),al[2]-nn[2]*q]}   // laterais penteadas para baixo; mechas e borda irregulares
         const cu=c.dir==='raiz'?.12:.62;d=nm([lerp(d[0],al[0],cu),lerp(d[1],al[1],cu),lerp(d[2],al[2],cu)]);x=soma(x,d,sg);fora(x,1.006+.03*Math.min(1,f*2)*(c.dir==='trancas'?.6:1)+k0*.05*(c.dir==='solto'||c.dir==='coque'?1:0))}
         let y=x;if(c.cacho&&k){const w_=ang+k*(c.dir==='trancas'?1.9:1.55),R=c.cacho*Math.min(1,f*2.4);y=soma(soma(x,ex,Math.cos(w_)*R),ey,Math.sin(w_)*R)}
-        const j=o+4+k*4;D[j]=y[0]-p[0];D[j+1]=y[1]-p[1];D[j+2]=y[2]-p[2];D[j+3]=k===0?k0:k===1?L:0}
+        const j=o+4+k*4;D[j]=y[0]-p[0];D[j+1]=y[1]-p[1];D[j+2]=y[2]-p[2];D[j+3]=k===0?k0:k===1?L:k===2?bo:0}
       if(c.dir==='coque'&&r()<.2){const a1=r()*TAU,b1=Math.acos(2*r()-1),R=.027,C=[0,1.722,-.066];for(let k=0;k<8;k++){const a_=a1+k*.42,j=o+4+k*4;D[j]=C[0]+Math.sin(b1)*Math.cos(a_)*R-p[0];D[j+1]=C[1]+Math.cos(b1)*R-p[1];D[j+2]=C[2]+Math.sin(b1)*Math.sin(a_)*R-p[2]}}
       n++}
     const t=new THREE.DataTexture(D,W,H,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;return this.cache[e]={t,n};
@@ -61,20 +62,21 @@ class Cabeleira{
     const G=this.G=10;this.d=new Float32Array(G**3*3);this.v=new Float32Array(G**3*3);this.half=new Uint16Array(G**3*4);this.tv=new THREE.Data3DTexture(this.half,G,G,G);this.tv.format=THREE.RGBAFormat;this.tv.type=THREE.HalfFloatType;this.tv.minFilter=this.tv.magFilter=THREE.LinearFilter;this.tv.needsUpdate=true;
     this.uid=uniform(0);this.flex=uniform(.3);this.larg=uniform(1);const vazio=new THREE.DataTexture(new Float32Array(9*112*4),9*112,1,THREE.RGBAFormat,THREE.FloatType);vazio.needsUpdate=true;this.tx=textureLoad(vazio,ivec2(0,0));
     const g=new THREE.BufferGeometry(),p=[],ix=[];for(let k=0;k<8;k++){p.push(-1,k,0,1,k,0);if(k)ix.push(k*2-2,k*2-1,k*2,k*2,k*2-1,k*2+1)}g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(p.map((_,i)=>i%3===2?1:0),3));g.setIndex(ix);
-    const m=new THREE.MeshPhysicalNodeMaterial({side:THREE.DoubleSide,roughness:.5,metalness:0,specularIntensity:.3}),ii=instanceIndex.toInt(),ln=this.uid.toInt(),cx=ii.mod(112).mul(9),cy=ii.div(112),le=k=>this.tx.load?this.tx.load(ivec2(cx.add(k),cy)):textureLoad(this.tx,ivec2(cx.add(k),cy));
+    const m=new THREE.MeshPhysicalNodeMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:true,alphaTest:.06,roughness:.5,metalness:0,specularIntensity:.3}),ii=instanceIndex.toInt(),ln=this.uid.toInt(),cx=ii.mod(112).mul(9),cy=ii.div(112),le=k=>this.tx.load?this.tx.load(ivec2(cx.add(k),cy)):textureLoad(this.tx,ivec2(cx.add(k),cy));
     this.texNo=le;const k=positionGeometry.y.toInt(),osso=l=>textureLoad(TEX.ossos,ivec2(int(9+l),ln)),o0=osso(0).toVar(),o1=osso(1).toVar(),o2=osso(2).toVar(),mundo=(q,w)=>vec3(dot(o0,vec4(q,w)),dot(o1,vec4(q,w)),dot(o2,vec4(q,w)));
     const base=Fn(()=>{const r=le(0).toVar(),q=vec3(r.xyz).toVar(),vi=r.w.add(.5).toInt(),w0=textureLoad(TEX.jog,ivec2(1,ln)).toVar();for(let j=0;j<4;j++){const i=vi.add(j*Corpo.nh);q.addAssign(textureLoad(TEX.morph,ivec2(i.mod(Corpo.morphW),i.div(Corpo.morphW))).xyz.mul(w0['xyzw'[j]]))}return q})().toVar();
     const bmin=vec3(-.17,1.40,-.17),tam=vec3(.34,.54,.38),mov=(o,f)=>{const q=base.add(o),dl=TSL.texture3D(this.tv,q.sub(bmin).div(tam).clamp(.05,.95)).level(0).xyz.mul(this.flex).mul(f.mul(f)),n=o.add(dl),L=length(o).add(1e-5);return base.add(normalize(n.add(vec3(0,1e-6,0))).mul(L))};
-    const f=positionGeometry.y.div(7),pk=mov(le(k.add(1)).xyz,f).toVar(),kv=max(k.sub(1),0),kp=min(k.add(1),7),tg=normalize(le(kp.add(1)).xyz.sub(le(kv.add(1)).xyz).add(vec3(0,1e-5,0))),P=mundo(pk,1).toVar(),Tw=normalize(mundo(tg,0)).toVar(),dist=length(cameraPosition.sub(P)),lado=normalize(cross(Tw,cameraPosition.sub(P))),lg=max(float(.00042).mul(this.larg),dist.mul(uPix)).mul(mix(1,.35,f.mul(f)));
+    const f=positionGeometry.y.div(7),pk=mov(le(k.add(1)).xyz,f).toVar(),kv=max(k.sub(1),0),kp=min(k.add(1),7),tg=normalize(le(kp.add(1)).xyz.sub(le(kv.add(1)).xyz).add(vec3(0,1e-5,0))),P=mundo(pk,1).toVar(),Tw=normalize(mundo(tg,0)).toVar(),dist=length(cameraPosition.sub(P)),lado=normalize(cross(Tw,cameraPosition.sub(P))),bo=le(3).w,real=float(.00046).mul(this.larg).mul(mix(1,.3,f.mul(f))).mul(mix(.55,1,bo)),firme=smoothstep(.7,.97,bo),lg=mix(max(real.mul(1.3),dist.mul(uPix).mul(1.9)),max(real,dist.mul(uPix)),firme).toVar();
     m.positionNode=P.add(lado.mul(positionGeometry.x).mul(lg));
+    m.opacityNode=max(smoothstep(1,.25,abs(positionGeometry.x.toVarying())).mul(vertexStage(sat(real.mul(2.1).div(lg)).mul(mix(mix(.55,1,sat(f.mul(4))),1,bo)))),vertexStage(firme));
     const c=vec3(...CAB.c),raio=normalize(mundo(pk.sub(c).div(vec3(...CAB.r)),0)),vT=vertexStage(Tw),vR=vertexStage(raio),vF=vertexStage(f),rnd=vertexStage(le(1).w),cor_=textureLoad(TEX.jog,ivec2(Ficha.cabelo,ln)).rgb;
     const T_=normalize(vT),V_=normalize(cameraPosition.sub(positionWorld)),N_=normalize(mix(normalize(vR),V_.sub(T_.mul(dot(V_,T_))),.38));m.normalNode=transformNormalToView(N_);
-    const molh=textureLoad(TEX.jog,ivec2(0,ln)).w;m.colorNode=cor_.mul(rnd.mul(.55).add(.72)).mul(mix(.35,1.12,smoothstep(0,.75,vF))).mul(mix(1,.6,molh));
+    const molh=textureLoad(TEX.jog,ivec2(0,ln)).w;m.colorNode=cor_.mul(rnd.mul(.55).add(.72)).mul(mix(mix(.95,.35,vertexStage(bo)),1.12,smoothstep(0,.75,vF))).mul(mix(1,.6,molh));
     // brilho anisotrópico em dois lóbulos (Kajiya-Kay) para os refletores principais
     const brilho=(L,k)=>{const H=normalize(L.add(V_)),th=dot(T_,H),s=sqrt(max(th.mul(th).oneMinus(),0));return pow(s,k).mul(smoothstep(-.25,.45,dot(normalize(vR),L)))};
     U.chaveDir||=uniform(new THREE.Vector3(.5,.7,.5));U.contraDir||=uniform(new THREE.Vector3(-.5,.7,-.5));const esp=(L,k)=>vec3(1,.9,.78).mul(brilho(L,110).mul(.012)).add(cor_.mul(brilho(L,20)).mul(.9)).mul(k);
-    m.emissiveNode=esp(normalize(U.chaveDir),1).add(esp(normalize(U.contraDir),1.15)).mul(smoothstep(.1,.6,vF).mul(.75).add(.25)).mul(rnd.mul(.7).add(.6)).mul(mix(1,1.7,molh)).mul(U.lampada.mul(.5).add(.5));m.roughnessNode=mix(float(.62),.35,molh);
-    this.m=new THREE.Mesh(g,m);this.m.frustumCulled=false;this.m.castShadow=false;this.m.receiveShadow=true;this.m.count=0;this.m.userData.semSonda=true;S.add(this.m);this.a=[0,0,0];this.u=[0,0,0];this.est=-1;
+    m.emissiveNode=esp(normalize(U.chaveDir),1).add(esp(normalize(U.contraDir),1.15)).mul(smoothstep(.1,.6,vF).mul(.75).add(.25)).mul(rnd.mul(.7).add(.6)).mul(mix(1,1.7,molh)).mul(U.lampada.mul(.5).add(.5)).add(vec3(.021,.022,.026).mul(rnd.mul(rnd)).mul(N_.y.mul(.5).add(.6)));m.roughnessNode=mix(float(.62),.35,molh);
+    this.m=new THREE.Mesh(g,m);this.m.frustumCulled=false;this.m.castShadow=false;this.m.receiveShadow=true;this.m.renderOrder=-1;this.m.count=0;this.m.userData.semSonda=true;S.add(this.m);this.a=[0,0,0];this.u=[0,0,0];this.est=-1;
   }
   define(e,id){this.uid.value=id;if(this.est===e)return;this.est=e;const c=CORTES[e]||CORTES[0];if(!c.topo){this.m.count=0;this.m.visible=false;return}const f=Fios.gera(e);this.tx.value=f.t;this.total=f.n;this.m.count=f.n;this.m.visible=true;this.flex.value=c.flex||0;this.larg.value=(c.larg||1)*Math.sqrt(11000/Math.max(3000,Q.fios))}
   mostra(v){this.m.visible=v&&(CORTES[this.est]?.topo>0)}

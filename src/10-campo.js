@@ -57,13 +57,15 @@ function criaCampo(){
     const dCam=length(vec3(p.x,0,p.y).sub(cameraPosition)).toVar(),larPx=dCam.mul(U.pix).mul(.95),longe=smoothstep(.9,2.6,larPx.div(larg)).toVar();
     const lar=positionLocal.x.mul(max(float(larg).mul(mix(.75,1.25,h1)),min(larPx,larg*2.4))).mul(vivo.greaterThan(.001).select(1,0));
     const xz=p.add(dir.mul(lar)).add(curva);m.positionNode=vec3(xz.x,t.mul(H),xz.y);
-    m.normalNode=transformNormalToView(vertexStage(normalize(vec3(curva.x.mul(9),1,curva.y.mul(9)))));
-    const pintada=smoothstep(.075,.05,distLinha(p)),c=mix(corRelva(p,2).mul(mix(.74,1.42,h2)).mul(mix(vec3(1),vec3(1.22,1.05,.62),h1.mul(h1).mul(.55))),TINTA.mul(1.02),pintada.mul(step(.12,h3)));
-    m.colorNode=vertexStage(c.mul(mix(mix(raiz,1.8,pow(positionGeometry.y,.75)),1.02,max(longe,smoothstep(.95,.35,vivo)))));
+    const some=smoothstep(.3,.95,vivo).toVar();m.normalNode=transformNormalToView(vertexStage(normalize(vec3(curva.x.mul(9).mul(some),1,curva.y.mul(9).mul(some)))));
+    const nitida=some.mul(smoothstep(1.15,.3,larPx.div(larg)).mul(.82).add(.18)).toVar();   // lâmina com 1 ou 2 pixels não leva variação própria: viraria granulado
+    const pintada=smoothstep(.075,.05,distLinha(p)),c=mix(corRelva(p,2).mul(mix(1,mix(.74,1.42,h2),nitida)).mul(mix(vec3(1),vec3(1.22,1.05,.62),h1.mul(h1).mul(.55).mul(nitida))),TINTA.mul(1.02),pintada.mul(step(.12,h3)));
+    const umida=mix(c,vec3(luminance(c)).mul(vec3(1.02,1.1,.92)),U.molhado.mul(.3)).mul(mix(1,mix(1.24,mix(1.1,1.6,h2.mul(h2)),nitida),U.molhado));m.colorNode=vertexStage(umida.mul(mix(mix(raiz,1.8,pow(positionGeometry.y,.75)),1.02,max(longe,smoothstep(.95,.35,vivo)))));
     const M=new THREE.Mesh(lamina(seg),m);M.frustumCulled=false;M.receiveShadow=true;
     M.ajusta=(n,raioIn,raio)=>{const l=Math.floor(Math.sqrt(n));M.count=l*l;uLado.value=l;uOut.value=raio;uIn.value=raioIn;uCel.value=raio*2/l};return M};
   const g0=anel(3,.0095,.046,.42),g1=anel(2,.024,.05,.66);G.add(g0,g1);
-  G.grama=(n0,n1,r=5.6)=>{g0.ajusta(n0,.001,r);g1.ajusta(n1,r*.86,r*3.2)};G.laminas=[g0,g1];
+  // o raio só cresce enquanto houver umas 110 lâminas por m²: abaixo disso a grama vira lâminas soltas
+  G.grama=(n0,n1,r=5.6)=>{r=Math.min(r,Math.sqrt(n0/110)/2);g0.ajusta(n0,.001,r);g1.ajusta(n1,r*.84,Math.min(r*2.2,Math.max(r*1.5,Math.sqrt(n1/24)/2)))};G.laminas=[g0,g1];
   // ---- gols ----
   const branco=new THREE.MeshStandardNodeMaterial({color:'#f4f5f2',roughness:.32,metalness:.05}),haste=new THREE.MeshStandardNodeMaterial({color:'#8d949c',roughness:.45,metalness:.6});
   const cil=(a,b,r,m,s=14)=>{const v=new THREE.Vector3().subVectors(b,a),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),s),m);c.position.addVectors(a,b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());c.castShadow=true;return c},P=(x,y,z)=>new THREE.Vector3(x,y,z);

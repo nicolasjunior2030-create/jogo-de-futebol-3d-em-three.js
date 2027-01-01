@@ -9,8 +9,9 @@ async function carregaCorpo(){
   const n=J.nv,pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv_=new Float32Array(n*2),il=(s,c)=>{const o=new Uint8Array(n*c);for(let k=0;k<c;k++)for(let i=0;i<n;i++)o[i*c+k]=s[k*n+i];return o};
   for(let i=0;i<n;i++){for(let k=0;k<3;k++)pos[i*3+k]=J.bmin[k]+A.pos[k*n+i]/65535*(J.bmax[k]-J.bmin[k]);uv_[i*2]=A.uv[i]/65535;uv_[i*2+1]=A.uv[n+i]/65535;
     let x=A.nor[i]/32767,y=A.nor[n+i]/32767,z=1-Math.abs(x)-Math.abs(y);if(z<0){const a=(1-Math.abs(y))*(x<0?-1:1),c=(1-Math.abs(x))*(y<0?-1:1);x=a;y=c}const l=Math.hypot(x,y,z);nor[i*3]=x/l;nor[i*3+1]=y/l;nor[i*3+2]=z/l}
-  // pele que a camisa sempre cobre (alto dos ombros): sai da lista para não atravessar o tecido
-  const coberta=i=>{const x=Math.abs(pos[i*3]),y=pos[i*3+1];return x>.121&&(x-.21)*.66-(y-1.407)*.75<.115&&y>1.2&&y<1.54};
+  // pele que a camisa sempre cobre (ombros, manga e a faixa fora do anel da gola): sai da lista para não atravessar o tecido
+  const coberta=i=>{const x=Math.abs(pos[i*3]),y=pos[i*3+1],s=(x-.21)*.66-(y-1.407)*.75;return x>.121&&s<.142&&y>1.2&&y<1.54||y>1.38&&y<(pos[i*3+2]>.05?1.45:1.53)&&s<.1&&Math.hypot(x/.082,(pos[i*3+2]-.0265)/.0555)>1.1};
+  for(let i=0;i<n;i++){const p=A.aux[i],m=p===4?150:p===1?70:0;if(A.aux[3*n+i]<m)A.aux[3*n+i]=m}   // dobra da gola e camisa não ficam pretas
   for(const k of['i_hero_skin','i_a_skin','i_b_skin']){const I=A[k],o=[];for(let i=0;i<I.length;i+=3)if(!(coberta(I[i])&&coberta(I[i+1])&&coberta(I[i+2])))o.push(I[i],I[i+1],I[i+2]);A[k]=Uint16Array.from(o)}
   Object.assign(Corpo,{J,A,n,nh:J.nh,pos,nor,uv:uv_,ski:il(A.ski,4),skw:il(A.skw,4),aux:il(A.aux,4),piv:J.piv,pai:J.par});
   const B=(a,c,nz)=>new THREE.BufferAttribute(a,c,nz);Corpo.at={position:B(pos,3),normal:B(nor,3),uv:B(uv_,2),ski:B(Corpo.ski,4,true),skw:B(Corpo.skw,4,true),aux:B(Corpo.aux,4,true)};
@@ -36,7 +37,7 @@ function pelePosicao({pesos=4,morph=false,vento=0,sobCamisa=false,desloca=null}=
   if(morph)p=Fn(()=>{const q=vec3(positionGeometry).toVar();If(vertexIndex.lessThan(uint(Corpo.nh)),()=>{const w0=textureLoad(TEX.jog,ivec2(1,ln)).toVar(),w1=textureLoad(TEX.jog,ivec2(2,ln)).toVar(),w2=textureLoad(TEX.jog,ivec2(3,ln)).x;
     [w0.x,w0.y,w0.z,w0.w,w1.x,w1.y,w1.z,w1.w,w2].forEach((w,m)=>{const i=vertexIndex.toInt().add(m*Corpo.nh);q.addAssign(textureLoad(TEX.morph,ivec2(i.mod(Corpo.morphW),i.div(Corpo.morphW))).xyz.mul(w))})});return q})();
   if(desloca)p=desloca(p,n,ln);
-  if(sobCamisa)p=p.sub(n.mul(smoothstep(.095,.125,abs(p.x)).mul(smoothstep(.17,.13,bracoS(p))).mul(step(p.y,1.53)).mul(.013)));
+  if(sobCamisa)p=p.sub(n.mul(smoothstep(.095,.125,abs(p.x)).mul(smoothstep(.17,.13,bracoS(p)).mul(.006).add(smoothstep(.206,.172,bracoS(p)).mul(.007))).mul(step(p.y,1.53))));
   let P=vec3(dot(r0,vec4(p,1)),dot(r1,vec4(p,1)),dot(r2,vec4(p,1))),N=vec3(dot(r0.xyz,n),dot(r1.xyz,n),dot(r2.xyz,n));
   if(vento){const v=textureLoad(TEX.jog,ivec2(Ficha.vento,ln)),f=aux.z.mul(vento),o=sin(p.y.mul(17).add(p.x.mul(9)).add(U.t.mul(15)).add(pid.mul(3))).mul(.5).add(sin(p.y.mul(31).sub(U.t.mul(23)).add(p.z.mul(13))).mul(.3));P=P.add(normalize(N).mul(f.mul(o.mul(.5).add(.3)).mul(v.w))).sub(vec3(v.x,v.y,v.z).mul(f).mul(.35))}
   P=P.toVar();return{pos:P,nor:N,ln,pid,aux,rest:positionGeometry,restN:normalGeometry,uv:uv()};
@@ -53,13 +54,14 @@ const _amostraMask=(u)=>{const m=vec2(u.x.sub(.63).div(.37),float(.87).sub(u.y).
 function matPele(heroi,op={}){
   const m=heroi?new THREE.MeshSSSNodeMaterial():new THREE.MeshStandardNodeMaterial(),F=prepara(m,pelePosicao({pesos:4,morph:true,sobCamisa:true})),u=F.uv,uf=vec2(u.x,u.y.oneMinus()),d=lerJog(F,0),mk=_amostraMask(u).toVar(),g=lerJog(F,Ficha.morph+2),cab=lerJog(F,Ficha.cabelo),ao_=varying(F.aux.w);
   const c0=mix(texture(TEX.peleC,uf).rgb,texture(TEX.peleE,uf).rgb,d.x),fio=texture(TEX.ruido,u.mul(vec2(46,30))).g,pont=smoothstep(.35,.75,texture(TEX.ruido,u.mul(38)).b);
-  const sob=mk.x.mul(fio.mul(.7).add(.62)).mul(g.y),bar=mk.y.mul(g.z).mul(pont.mul(.55).add(.55)),cou=mk.z.mul(g.w).mul(fio.mul(.5).add(.6)),pelo=cab.rgb.mul(.4);
-  const cd=mix(vec3(luminance(c0)),c0,.76).mul(.84),c1=mix(cd,cd.mul(vec3(1.09,.93,.9)),d.y),c2=mix(c1,pelo,sat(sob.mul(1.25)).mul(.95)),c3=mix(c2,pelo.mul(.8).add(c1.mul(.12)),sat(bar)),c4=mix(c3,pelo.mul(.7).add(c1.mul(.06)),sat(cou));
+  const lv=abs(u.y.sub(.477)),cerda=texture(TEX.ruido,vec2(u.y.mul(.34),u.x.sub(pow(lv.sub(.045),2).mul(8)).mul(6.5))).b,sob=sat(cerda.sub(mk.x.mul(.95).oneMinus()).div(.62)).mul(g.y),bar=mk.y.mul(g.z).mul(pont.mul(.55).add(.55)),cou=mk.z.mul(g.w).mul(fio.mul(.5).add(.6)),pelo=cab.rgb.mul(.4);
+  const cd=mix(vec3(luminance(c0)),c0,.76).mul(.84),c1=mix(cd,cd.mul(vec3(1.09,.93,.9)),d.y),c2=mix(c1,pelo,sat(sob.mul(1.2)).mul(.9)),c3=mix(c2,pelo.mul(.8).add(c1.mul(.12)),sat(bar)),c4=mix(c3,pelo.mul(.7).add(c1.mul(.06)),sat(cou));
   const pr=varying(F.rest),ex=lerJog(F,Ficha.extra),luva=smoothstep(.86,.89,anteS(pr)).mul(ex.y),manga=smoothstep(.12,.14,bracoS(pr)).mul(smoothstep(.93,.9,anteS(pr))).mul(step(pr.y,1.42)).mul(ex.z),veste=max(luva,manga);
   const cg=mix(lerJog(F,4).rgb,mix(vec3(.9),lerJog(F,Ficha.chuteira).rgb,step(.5,fract(pr.z.mul(26)))),luva);
   m.colorNode=mix(c4,cg,veste).mul(ao_.mul(.35).add(.65));
-  const poro=texture(TEX.ruido,u.mul(24)).b.mul(.5).add(texture(TEX.ruido,u.mul(17)).a.mul(.5)),gota=smoothstep(.70,.86,texture(TEX.ruido,u.mul(13)).a).mul(d.z),perto=smoothstep(9,2.2,positionView.z.negate());
-  m.normalNode=heroi?relevo(F.N,poro.mul(.00026).add(gota.mul(.0009)).add(sat(sob.add(bar)).mul(fio).mul(.0009)),perto):F.N;
+  const gotaEm=q=>smoothstep(.70,.86,texture(TEX.ruido,q.mul(13)).a).mul(d.z),gota=gotaEm(u).toVar(),perto=smoothstep(9,2.2,positionView.z.negate());
+  const alt=(q,g_)=>texture(TEX.ruido,q.mul(31)).a.mul(.00019).add(g_.mul(.0008)),ep=max(fwidth(u.x).add(fwidth(u.y)).mul(.4),.00028).toVar(),h0=alt(u,gota).toVar(),ux_=u.add(vec2(ep,0)),uy_=u.add(vec2(0,ep)),grad=vec3(h0.sub(alt(ux_,gotaEm(ux_))),h0.sub(alt(uy_,gotaEm(uy_))),ep.mul(1.15));
+  m.normalNode=heroi?normalTex(F.N,u,vec3(grad.xy.div(grad.z),1),perto):F.N;
   const oleo=texture(TEX.ruido,u.mul(5.3)).a.mul(.12);m.roughnessNode=mix(float(.56).sub(oleo),.31,sat(d.z.mul(.65).add(d.w).add(gota.mul(.5)))).add(sat(cou.add(bar)).mul(.2)).add(veste.mul(.3));m.metalness=0;m.aoNode=ao_;
   if(heroi){m.thicknessColorNode=veste.oneMinus().mul(sat(sob.mul(1.25).add(bar).add(cou)).oneMinus()).mul(mix(vec3(.62,.16,.075),vec3(.30,.075,.035),d.x)).mul(ao_);m.thicknessDistortionNode=float(.32);m.thicknessAmbientNode=float(.055);m.thicknessAttenuationNode=float(.62);m.thicknessPowerNode=float(2.6);m.thicknessScaleNode=float(1.7);m.specularIntensity=.72;m.ior=1.4;}
   Object.assign(m,op);return m;
@@ -80,8 +82,10 @@ const padrao=Fn(([p,c1,c2,id])=>{
   return mix(r,c2,k);
 });
 // ---------- tecido: camisa, calção, meias e gola ----------
+// a aba da gola sobe 3 mm e vem 5 mm para a câmera: nunca corta a camisa
+const golaPorCima=F=>{const g=step(3.5/255,F.aux.x).mul(step(F.aux.x,4.5/255));F.pos=F.pos.add(normalize(F.nor).mul(g).mul(smoothstep(.45,.75,uv().y)).mul(.003)).add(normalize(cameraPosition.sub(F.pos)).mul(g).mul(.005)).toVar();return F};
 function matTecido(heroi,F0,op={}){
-  const m=heroi?new THREE.MeshPhysicalNodeMaterial({side:THREE.DoubleSide}):new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide}),F=prepara(m,F0||pelePosicao({pesos:4,vento:.055})),ax=varying(F.aux),pt=floor(ax.x.mul(255).add(.5)),p=varying(F.rest).toVar(),nz=varying(F.restN).z,u=F.uv;
+  const m=heroi?new THREE.MeshPhysicalNodeMaterial({side:THREE.DoubleSide}):new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide}),F=prepara(m,F0||golaPorCima(pelePosicao({pesos:4,vento:.055}))),ax=varying(F.aux),pt=floor(ax.x.mul(255).add(.5)),p=varying(F.rest).toVar(),nz=varying(F.restN).z,u=F.uv;
   const a=lerJog(F,Ficha.camisa),b=lerJog(F,Ficha.camisa2),cs=lerJog(F,Ficha.calcao),me=lerJog(F,Ficha.meia),nu=lerJog(F,Ficha.numero),molh=lerJog(F,0).w,suor=lerJog(F,0).z,trim=ax.y.mul(.06),fT=fwidth(trim).add(.0008),bainha=(l)=>smoothstep(l.add(fT),l.sub(fT),trim);
   // número e nome nas costas, número, escudo e patrocínio no peito
   const cel=nu.w,base=vec2(mod(cel,8),floor(cel.div(8))),tx=(q,r)=>texture(TEX.nomes,base.add(clamp(q,.004,.996)).mul(vec2(1/8,1/4))).r.mul(step(0,q.x)).mul(step(q.x,1)).mul(step(r,q.y)).mul(step(q.y,1));
@@ -99,6 +103,7 @@ function matTecido(heroi,F0,op={}){
   const canela=sin(u.x.mul(TAU*46)).mul(eh(3)).mul(.00035);
   m.normalNode=heroi?relevo(normalTex(F.N,ud,mt,float(.62)),trama.mul(.00006).mul(ft).add(canela),float(1)):normalTex(F.N,ud,mt,float(.95));
   m.roughnessNode=mix(float(.8),.36,umid);m.metalness=0;m.aoNode=ax.w;
+  m.emissiveNode=seco.mul(select(faceDirection.lessThan(0),float(.10),float(0))).mul(U.lampada.mul(.8).add(.2));   // tecido fino: a luz atravessa e clareia o avesso
   if(heroi){m.sheenNode=mix(seco,vec3(1),.35).mul(.32).mul(umid.oneMinus());m.sheenRoughness=.45}
   Object.assign(m,op);return m;
 }
