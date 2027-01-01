@@ -125,19 +125,19 @@ function matLonge(){
 }
 
 // ---------- nomes, números e escudos ----------
-const FONTE_N='"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif';
+const FONTE_N='"Barlow Condensed","Arial Narrow",Arial,sans-serif';
 function criaEstampas(){
   TEX.nomes=telaTex(2048,1280,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h)},{srgb:false,aniso:8});TEX.nomes.colorSpace=THREE.NoColorSpace;
   TEX.frente=telaTex(1024,2048,(g,w,h)=>g.clearRect(0,0,w,h),{aniso:8});TEX.frente.premultiplyAlpha=false;
 }
-function estampaJogador(id,nome,num){const g=TEX.nomes.g,x=(id%8)*256,y=(id/8|0)*320;g.fillStyle='#000';g.fillRect(x,y,256,320);g.save();g.beginPath();g.rect(x,y,256,320);g.clip();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='alphabetic';g.font='700 46px '+FONTE_N;const t=nome.toUpperCase().slice(0,14),lw=Math.min(236,g.measureText(t).width);g.fillText(t,x+128,y+84,lw);
-  g.font='900 208px "Arial Black","Arial Narrow",Arial,sans-serif';const s=String(num);g.save();g.translate(x+128,y+282);g.scale(s.length>1?.74:.9,1.0);g.fillText(s,0,0,s.length>1?300:200);g.restore();g.restore();TEX.nomes.needsUpdate=true}
-function estampaTime(i,time){const g=TEX.frente.g,Y=i*1024;g.clearRect(0,Y,1024,1024);g.save();g.translate(0,Y);desenhaEscudo(g,time,1024*.735,1024*.335,150);g.fillStyle=time.num;g.textAlign='center';g.textBaseline='middle';g.font='italic 900 118px "Arial Black",Arial,sans-serif';g.fillText(time.patro,512,590,680);g.restore();TEX.frente.needsUpdate=true}
+function estampaJogador(id,nome,num){const g=TEX.nomes.g,x=(id%8)*256,y=(id/8|0)*320;g.fillStyle='#000';g.fillRect(x,y,256,320);g.save();g.beginPath();g.rect(x,y,256,320);g.clip();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='alphabetic';g.font='800 58px '+FONTE_N;const t=nome.toUpperCase().slice(0,14),lw=Math.min(236,g.measureText(t).width);g.fillText(t,x+128,y+84,lw);
+  g.font='800 262px '+FONTE_N;const s=String(num);g.save();g.translate(x+128,y+286);g.scale(s.length>1?1.0:1.12,1);g.fillText(s,0,0,232);g.restore();g.restore();TEX.nomes.needsUpdate=true}
+function estampaTime(i,time){const g=TEX.frente.g,Y=i*1024;g.clearRect(0,Y,1024,1024);g.save();g.translate(0,Y);desenhaEscudo(g,time,1024*.735,1024*.335,150);g.fillStyle=time.num;g.textAlign='center';g.textBaseline='middle';g.font='800 172px '+FONTE_N;g.fillText(time.patro,512,596,680);g.restore();TEX.frente.needsUpdate=true}
 // escudo fictício: forma + símbolo + iniciais, usado na camisa, no placar e nos menus
 function desenhaEscudo(g,t,x,y,s){
   g.save();g.translate(x,y);g.scale(s/100,s/100);const forma=()=>{g.beginPath();if(t.forma===1){g.arc(0,0,48,0,TAU)}else if(t.forma===2){g.moveTo(0,-50);g.lineTo(43,-25);g.lineTo(43,25);g.lineTo(0,50);g.lineTo(-43,25);g.lineTo(-43,-25);g.closePath()}else if(t.forma===3){g.moveTo(-42,-46);g.lineTo(42,-46);g.lineTo(42,10);g.quadraticCurveTo(40,34,0,52);g.quadraticCurveTo(-40,34,-42,10);g.closePath()}else{g.moveTo(0,-52);g.quadraticCurveTo(22,-40,44,-42);g.quadraticCurveTo(50,20,0,54);g.quadraticCurveTo(-50,20,-44,-42);g.quadraticCurveTo(-22,-40,0,-52);g.closePath()}};
   forma();g.fillStyle=t.c1;g.fill();g.save();g.clip();g.fillStyle=t.c2;if(t.simb===0)g.fillRect(-10,-60,20,120);else if(t.simb===1){g.save();g.rotate(-.62);g.fillRect(-80,-9,160,18);g.restore()}else if(t.simb===2){g.fillRect(-60,-60,120,38)}else if(t.simb===3){for(const k of[-32,0,32])g.fillRect(k-7,-60,14,120)}else{g.beginPath();for(let k=0;k<10;k++){const r=k%2?11:26,a=-PI/2+k*PI/5;g.lineTo(Math.cos(a)*r,Math.sin(a)*r-6)}g.fill()}g.restore();
-  g.lineWidth=5;g.strokeStyle=t.c2;forma();g.stroke();g.fillStyle=t.num===t.c2?t.c1:t.c2;g.textAlign='center';g.textBaseline='middle';g.font='900 27px "Arial Black",Arial,sans-serif';g.lineWidth=7;g.lineJoin='round';g.strokeStyle=t.c1;g.strokeText(t.sigla,0,24,72);g.fillStyle=t.c2;g.fillText(t.sigla,0,24,72);g.restore();
+  g.lineWidth=5;g.strokeStyle=t.c2;forma();g.stroke();g.fillStyle=t.num===t.c2?t.c1:t.c2;g.textAlign='center';g.textBaseline='middle';g.font='800 35px '+FONTE_N;g.lineWidth=7;g.lineJoin='round';g.strokeStyle=t.c1;g.strokeText(t.sigla,0,24,72);g.fillStyle=t.c2;g.fillText(t.sigla,0,24,72);g.restore();
 }
 
 // ---------- malhas instanciadas por nível de detalhe ----------

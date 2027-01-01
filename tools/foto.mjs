@@ -8,7 +8,7 @@ const srv=http.createServer((q,s)=>{const p=q.url==='/'?R+op('pag','index.html')
 const b=await chromium.launch({args:[...args,'--autoplay-policy=no-user-gesture-required']});const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:+op('dpr',1),hasTouch:A.includes('--toque'),isMobile:A.includes('--toque')});const p=await ctx.newPage();
 const log=[];p.on('pageerror',e=>log.push('ERRO '+e.message+' '+(e.stack||'').split('\n').slice(1,4).join(' | ')));p.on('console',m=>{if(['error','warning'].includes(m.type())||A.includes('--log'))log.push(m.type()+': '+m.text().split('\n').slice(0,3).join(' ').slice(0,+op('corte',260)))});
 const t0=Date.now();await p.goto(`http://localhost:${srv.address().port}/`+(op('hash','')?'#'+op('hash',''):''));
-let ok=1;try{await p.waitForFunction('window.NC&&(window.NC.pronto||window.NC.falha)',null,{timeout:T})}catch(e){ok=0;log.push('não ficou pronto em '+T/1000+'s')}
+let ok=1;try{await Promise.race([p.waitForFunction('window.NC&&(window.NC.pronto||window.NC.falha)',null,{timeout:T}),new Promise((_,r)=>p.once('pageerror',()=>setTimeout(r,800)))])}catch(e){ok=0;log.push('não ficou pronto em '+T/1000+'s')}
 const t1=Date.now();let r;const codigo=arq?fs.readFileSync(arq,'utf8'):js;
 if(ok&&codigo){try{r=await p.evaluate(`(async()=>{${codigo}})()`)}catch(e){log.push('ERRO no roteiro: '+e.message.split('\n').slice(0,3).join(' ').slice(0,500))}}
 // fotos pedidas pelo roteiro: window.FOTOS=[[nome,código],...]

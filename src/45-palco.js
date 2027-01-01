@@ -23,7 +23,7 @@ class Palco{
     for(let i=22;i<25;i++){const r=semente(400+i*7+(P.semente||0)|0);this.veste(i,{nome:'',num:'',vis:{tom:r(),rosto:[r(),r()*.5,r()*.4,r()*.6],barba:r()<.4?.6:0,corte:[1,2,0,10][r()*4|0],corCab:r()*3|0,chuteira:'#15161a'}},UNIF_JUIZ,1,false);Ficha.cor(i,5,UNIF_JUIZ.camisa2,3)}
     for(const j of P.J)this.vis[j.id]=true;for(let i=22;i<25;i++)this.vis[i]=true;this.vis[25]=false;this.acessorios();this.fita.n=this.fita.i=0;for(const h of this.her)h.id=-1;
   }
-  troca(j){this.veste(j.id,j.n,this.kits[j.t],j.t,j.i===0);this.acessorios();for(const h of this.her)if(h.id===j.id&&h.c)h.c.est=-1}
+  troca(j){this.veste(j.id,j.n,this.kits[j.t],j.t,j.i===0);this.acessorios();for(const h of this.her)if(h.id===j.id)h.id=-1}
   esconde(){for(let i=0;i<MAXJ;i++)this.vis[i]=false;this.P=null;this.anel.visible=this.seta.visible=false;this.bola.oculta=true}
   // ---------- um quadro da partida ----------
   quadro(dt,cam){

@@ -26,5 +26,5 @@ const Entrada={
     return{x,y,corre,ap,seg:{...seg},sol};
   },
   limpa(){this.press.clear();this.toque.x=this.toque.y=0;this.toque.corre=false;this.toque.bt={};this.antes={};this.seg={}},
-  vibra(f,ms){if(!Conf.vibra)return;try{const g=this.controle();if(g&&this.ultimo==='controle')g.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:f,weakMagnitude:f*.6});else if(this.ultimo==='toque')navigator.vibrate?.(ms*.4)}catch(e){}}
+  vibra(f,ms){if(!Conf.vib)return;try{const g=this.controle();if(g&&this.ultimo==='controle')g.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:f,weakMagnitude:f*.6});else if(this.ultimo==='toque')navigator.vibrate?.(ms*.4)}catch(e){}}
 };

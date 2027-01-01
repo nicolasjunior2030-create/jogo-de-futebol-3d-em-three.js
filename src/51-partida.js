@@ -15,7 +15,7 @@ class Partida{
   constructor(o){
     Object.assign(this,{dif:1,humano:0,dur:180,mata:false,soEu:-1,ouve:()=>{},molhado:()=>0,treino:null,trocaAuto:true},o);
     this.b=o.bola;this.b.dentro=0;this.J=[];this.T=o.times.map((c,t)=>({c,t,dir:t?-1:1,gols:0,placares:[],form:FORMACOES[c.form]?c.form:'4-3-3',j:[],banco:c.banco||[],subs:0,est:{chutes:0,noGol:0,passes:0,certos:0,faltas:0,escanteios:0,defesas:0,posse:0,desarmes:0,imped:0},pressa:0}));
-    for(let t=0;t<2;t++)for(let i=0;i<11;i++){const n=this.T[t].c.titulares[i];if(!n)continue;const id=t*11+i,j={id,t,i,n,A:n.atr,f:FORMACOES[this.T[t].form][i],at:o.atores[id],x:0,z:0,vx:0,vz:0,yaw:0,qx:0,qz:0,olha:null,gas:1,teto:1,cool:0,stun:0,ac:null,dec:0,corr:0,recebe:0,am:0,fora:false,gols:0,assis:0,nota:6,des:0,ox:0,oz:0,dt_:acaso(0,1)};j.at.esc=n.alt||1;this.J.push(j);this.T[t].j.push(j)}
+    for(let t=0;t<2;t++)for(let i=0;i<11;i++){const n=this.T[t].c.titulares[i];if(!n)continue;const id=t*11+i,j={id,t,i,n,A:n.atr,f:FORMACOES[this.T[t].form][i],at:o.atores[id],x:0,z:0,vx:0,vz:0,yaw:0,qx:0,qz:0,olha:null,gas:n.cond===undefined?1:.6+.4*n.cond,teto:n.cond===undefined?1:.6+.4*n.cond,cool:0,stun:0,ac:null,dec:0,corr:0,recebe:0,am:0,fora:false,gols:0,assis:0,nota:6,des:0,ox:0,oz:0,dt_:acaso(0,1)};j.at.esc=n.alt||1;this.J.push(j);this.T[t].j.push(j)}
     this.juiz={x:-4,z:9,vx:0,vz:0,yaw:0,at:o.atores[22]};this.bandeiras=[23,24].map((k,i)=>({x:i?-20:20,z:i?-35:35,vx:0,vz:0,yaw:i?0:PI,at:o.atores[k]}));
     this.dono=null;this.maos=null;this.ultimo=null;this.penult=null;this.passe=null;this.imp=null;this.ctrl=null;this.tempo=1;this.rel=0;this.acr=0;this.fase='pre';this.tf=0;this.cob=null;this.disputa=null;this.lances=[];this.ctl={x:0,z:0,corre:false,ap:{},seg:{},sol:{}};this.carga=null;this.pede=0;this.passoIA=0;this.tensao=0;
     this.saida(0);this.fase='pre';
@@ -199,7 +199,7 @@ class Partida{
   gol(s){
     const b=this.b;if(this.disputa)return this.fimCobranca(true);const t=this.T[0].dir===s?0:1,T=this.T[t],u=this.ultimo;let autor=u&&u.t===t?u:this.penult&&this.penult.t===t&&this.chute&&this.chute.t===t?this.penult:u,contra=autor&&autor.t!==t;if(this.chute&&this.chute.t===t){autor=this.chute.j;contra=false}
     T.gols++;const as=!contra&&autor&&autor.assisDe&&autor.assisDe.t===t&&this.tempoJogo-(autor.assisT??-99)<7?autor.assisDe:null;if(autor&&!contra){autor.gols++;autor.nota+=1.1}if(as){as.assis++;as.nota+=.6}for(const j of this.T[1-t].j)if(j.i===0)j.nota-=.35;
-    const g={t,j:autor,as,contra,min:Math.min(this.tempo*45,Math.floor(this.tempoJogo)+1),V:this.chute?this.chute.V:0};this.lances.push(g);this.fase='gol';this.tf=0;this.golInfo=g;this.festa={j:autor&&!contra?autor:T.j.find(j=>j.f[0]==='ATA')||T.j[9],x:s*44,z:(b.p.z>=0?1:-1)*(CAMPO.mz-1.5),tipo:['joelhos','aviao','alegria','mortal','joelhos'][Math.random()*5|0],fez:false};this.dono=null;this.maos=null;this.chute=null;this.passe=null;this.ev('gol',g);
+    const g={t,j:autor,n:autor&&autor.n,asN:as&&as.n,as,contra,min:Math.min(this.tempo*45,Math.floor(this.tempoJogo)+1),V:this.chute?this.chute.V:0};this.lances.push(g);this.fase='gol';this.tf=0;this.golInfo=g;this.festa={j:autor&&!contra?autor:T.j.find(j=>j.f[0]==='ATA')||T.j[9],x:s*44,z:(b.p.z>=0?1:-1)*(CAMPO.mz-1.5),tipo:['joelhos','aviao','alegria','mortal','joelhos'][Math.random()*5|0],fez:false};this.dono=null;this.maos=null;this.chute=null;this.passe=null;this.ev('gol',g);
   }
   marca(tipo,t,x,z,extra={}){if(this.fase!=='jogo')return;this.fase='fora';this.tf=0;this.prox={tipo,t,x,z,...extra};this.dono=null;this.chute=null;this.passe=null;this.imp=null;if(tipo==='escanteio')this.T[t].est.escanteios++;this.ev('apito',{tipo,t})}
   // ---------- reposições ----------
@@ -238,7 +238,7 @@ class Partida{
   fases(dt){
     const f=this.fase;this.tTot=(this.tTot||0)+dt;
     if(f==='pre'){for(const j of this.J)j.qx=j.qz=0;return}
-    if(f==='fora'){if(this.tf>1.15&&!this.avisou){this.avisou=true;this.ev('corta',{})}if(this.tf>1.45){this.avisou=false;this.arruma()}return}
+    if(f==='fora'){if(this.tf>1.15&&!this.avisou){this.avisou=true;this.ev('corta',{})}if(this.tf>1.45){this.avisou=false;this.tecnico(0);this.tecnico(1);this.arruma()}return}
     if(f==='cobranca'){const c=this.cob;if(!c)return;c.tm+=dt;const j=c.j;
       if(c.vai){const v=c.vai;c.corre-=dt;const s=Math.sin(v.a),k=Math.cos(v.a),dx=c.x-s*.55-j.x,dz=c.z-k*.55-j.z,L=Math.hypot(dx,dz);j.olha=v.a;j.qx=dx*5;j.qz=dz*5;if(c.corre<=0||L<.28){this.dono=null;this.chuta(j,'cob',v.clip,v.d,v.a,v.lead);c.vai=null;c.indo=true}return}
       if(c.indo)return;const ia=c.t!==this.humano||this.soEu>=0&&this.J[this.soEu]!==j||this.humano<0;if(c.tm>(ia?(c.tipo==='penalti'?1.9:c.tipo==='saida'?1.1:1.35):13)&&!j.ac)this.cobraIA();return}
