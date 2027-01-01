@@ -12,5 +12,7 @@ fs.writeFileSync(R+'dist/codigo.mjs',codigo);{const c=spawnSync(process.execPath
 if(/<\/script/i.test(codigo))throw Error('o código não pode conter o fechamento da tag script');
 const rec=fs.readdirSync(R+'assets').sort().map(f=>`<script type="text/plain" id="r-${f}">${fs.readFileSync(R+'assets/'+f).toString('base64')}</script>`).join('\n');
 let h=ler('src/pagina.html');const por=(k,t)=>{if(!h.includes(k))throw Error('falta '+k);h=h.replace(k,()=>t)};
-por('/*ESTILO*/',ler('src/estilo.css'));por('/*VENDOR*/',fs.readFileSync(v,'utf8').replace(/<\/script/gi,'<\\/script'));por('<!--RECURSOS-->',rec);por('/*CODIGO*/',codigo);
+// os avisos de licença acompanham o arquivo final
+por('/*ESTILO*/','/* Fontes Barlow e Barlow Condensed: '+ler('licencas/Barlow-OFL.txt').split('\n')[0]+', SIL Open Font License 1.1, https://openfontlicense.org */\n'+ler('src/estilo.css'));
+por('/*VENDOR*/','/* three.js\n'+ler('licencas/three.js-MIT.txt').trim()+'\n*/\n'+fs.readFileSync(v,'utf8').replace(/<\/script/gi,'<\\/script'));por('<!--RECURSOS-->',rec);por('/*CODIGO*/',codigo);
 const S=dev?'dist/dev.html':'index.html';fs.writeFileSync(R+S,h);console.log(S,(h.length/1048576).toFixed(2),'MB;',js.length,'módulos,',codigo.split('\n').length,'linhas');
