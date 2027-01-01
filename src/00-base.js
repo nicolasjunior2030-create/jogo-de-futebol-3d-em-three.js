@@ -15,7 +15,7 @@ const CAMPO={mx:52.5,mz:34,golZ:3.66,golY:2.44,golProf:2.1,area:16.5,areaZ:20.16
 
 // ---------- níveis de qualidade ----------
 const NIVEIS={
-  baixa:{nome:'Baixa',escala:.8,grama:[14e3,8e3],sombra:1024,luzes2:false,ao:false,dof:0,bloom:1,aa:'fxaa',feixes:8,torcida:.45,chuva:1600,heroi:0,fios:0,conchas:0,area:false,gi:0},
+  baixa:{nome:'Baixa',escala:.8,grama:[14e3,8e3],sombra:1024,luzes2:false,ao:false,dof:0,bloom:1,aa:'fxaa',feixes:8,torcida:.45,chuva:1600,heroi:1,fios:2600,conchas:4,area:false,gi:0},
   media:{nome:'Média',escala:1,grama:[42e3,22e3],sombra:2048,luzes2:true,ao:false,dof:20,bloom:1,aa:'fxaa',feixes:14,torcida:.75,chuva:3600,heroi:1,fios:5200,conchas:6,area:false,gi:0},
   alta:{nome:'Alta',escala:1.25,grama:[84e3,42e3],sombra:2048,luzes2:true,ao:true,dof:36,bloom:1,aa:'fxaa',feixes:22,torcida:1,chuva:7000,heroi:1,fios:11000,conchas:9,area:true,gi:4},
   ultra:{nome:'Ultra',escala:1.5,grama:[150e3,70e3],sombra:4096,luzes2:true,ao:true,dof:52,bloom:1,aa:'smaa',feixes:28,torcida:1,chuva:12000,heroi:2,fios:18000,conchas:12,area:true,gi:2}};

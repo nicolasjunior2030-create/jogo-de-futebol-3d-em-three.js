@@ -11,7 +11,7 @@ const Som={
     const n=c.sampleRate*1.9|0,ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);let l=0;for(let i=0;i<n;i++){const t=i/n,x=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<900?0:1);l+=(x-l)*(.55-.4*t);d[i]=l}}this.rv=c.createConvolver();this.rv.buffer=ir;const rg=g(.55,this.abafo);this.rv.connect(rg);
     this.volumes();setTimeout(()=>this.assa(),30);
   },
-  volumes(){if(!this.ac)return;const t=this.ac.currentTime,s=(n,v)=>n.gain.setTargetAtTime(v,t,.06);s(this.m,Conf.vol*.95);s(this.gT,Conf.volT*(this.modo==='menu'?.32:1));s(this.gE,Conf.volE);s(this.gM,this.modo==='menu'?Conf.volM*.5:0)},
+  volumes(){if(!this.ac)return;const t=this.ac.currentTime,s=(n,v)=>n.gain.setTargetAtTime(v,t,.06);s(this.m,Conf.vol*.95);s(this.gT,Conf.volT*(this.modo==='menu'?.32:1));s(this.gE,Conf.volE);s(this.gM,this.modo==="menu"?Conf.volM*.8:0)},
   // ---- síntese dos trechos de torcida ----
   assa(){
     const c=this.ac,sr=22050,F={a:[[750,1],[1250,.6],[2600,.25]],e:[[480,1],[1900,.5],[2550,.3]],o:[[470,1],[880,.55],[2500,.12]],u:[[330,1],[700,.3],[2300,.06]]},tab={},P_=[100,125,155,190,235,290,360,440];

@@ -123,7 +123,7 @@ td.n,th.n{text-align:right}tr.eu td{background:var(--c1);color:var(--l1);border-
 .bts{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:244px;height:220px}
 .bts button{position:absolute;width:70px;height:70px;border-radius:50%;background:#0b0d1299;color:#fff;font:600 16px/1 var(--t);text-align:center;pointer-events:auto;touch-action:none;border:2px solid #ffffff59}
 .bts button.on{background:var(--c1);color:var(--l1)}
-.com-toque .vel{right:auto;left:50%;transform:translateX(-50%) scale(.72);bottom:0;transform-origin:50% 100%}.com-toque .radar{display:none}.com-toque .jog{left:16px;bottom:auto;top:max(14px,env(safe-area-inset-top));transform:scale(.72);transform-origin:0 0}.com-toque .ajuda{display:none}
+.com-toque .vel{right:auto;left:50%;transform:translateX(-50%) scale(.72);bottom:max(8px,env(safe-area-inset-bottom));transform-origin:50% 100%}.com-toque .radar{display:none}.com-toque .jog{left:16px;bottom:auto;top:max(14px,env(safe-area-inset-top));transform:scale(.72);transform-origin:0 0}.com-toque .ajuda{display:none}
 /* caixas e tabelas de resultado */
 .caixa{position:absolute;inset:0;display:grid;place-items:center;background:#05070db3;padding:18px;overflow:auto;z-index:5}
 .caixa>div{background:var(--papel);color:var(--tinta);color-scheme:light;width:min(470px,100%);padding:24px;display:flex;flex-direction:column;gap:16px;max-height:100%;overflow:auto}
@@ -169,3 +169,7 @@ details{border-bottom:1px solid var(--linha)}summary{min-height:44px;display:fle
 .lista.cam button{align-items:flex-start;padding:10px;gap:14px}.lista.cam .num{width:24px;color:var(--meio)}.lista.cam b{font:600 23px/1.1 var(--t)}.lista.cam .on .num{color:var(--c1)}.lista.cam .sel .num{color:#fff}
 .so-placar>:is(.jog,.vel,.radar,.ajuda){visibility:hidden}
 .com-pens .aviso{top:calc(max(14px,env(safe-area-inset-top)) + 74px)}
+
+td.n,th.n{white-space:nowrap}
+@media(max-width:520px){.folha>footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.folha>footer>:is(.bt.l,.obs,:only-child,:last-child:nth-child(odd)){grid-column:1/-1}.folha>footer>.bt{padding-inline:10px}}
+.caixa .acoes>*{flex:1 1 42%;padding-inline:12px}

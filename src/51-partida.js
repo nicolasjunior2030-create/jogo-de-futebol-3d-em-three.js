@@ -252,7 +252,10 @@ class Partida{
   segundoTempo(){this.tempo=2;this.rel=0;this.acr=0;for(const T of this.T)T.dir*=-1;for(const j of this.J){j.gas=j.teto=Math.min(1,j.teto+.12)}this.saida(1)}
   comeca(){this.fase='cobranca';this.tf=0;this.ev('apito',{tipo:'inicio'})}
   comemora(dt){
-    const F=this.festa,j=F.j;for(const o of this.J){o.qx=o.qz=0;if(o.fora)continue;if(o.t===j.t&&o!==j&&o.i>0&&this.tf>.7){const k=o.i*2.39,r=1.5+(o.i%3)*.6;this.vai(o,j.x+Math.cos(k)*r,j.z+Math.sin(k)*r,true,.4);if(dist(o,j)<3){o.olha=Math.atan2(j.x-o.x,j.z-o.z);if(!o.at.ac&&this.tf>2.5&&Math.random()<dt*1.2)o.at.acao('alegria',{ex:0,ez:0,saida:.3,ate:1.8})}}else if(o.t!==j.t&&this.tf>.8&&!o.at.ac&&Math.random()<dt*.5&&o.i<9)o.at.acao('lamenta',{entrada:.3,saida:.4})}
+    const F=this.festa,j=F.j;for(const o of this.J){o.qx=o.qz=0;if(o.fora)continue;if(o.t===j.t&&o!==j&&o.i>0&&this.tf>.7){let k=o.i*2.39,r=1.5+(o.i%3)*.6;
+      // com a câmera na frente do autor do gol, os colegas chegam por trás e pelos lados
+      if(F.cx!==undefined){const c=Math.atan2(F.cx-j.x,F.cz-j.z),e=angDif(c,Math.atan2(o.x-j.x,o.z-j.z)),D=dist(o,j);if(Math.abs(e)<1.05&&D>1.2){k=c+(e<0?-1:1)*1.45;r=Math.max(2.4,D*.8)}else k=c+PI+((o.i*.618)%1-.5)*3;k=PI/2-k}
+      this.vai(o,j.x+Math.cos(k)*r,j.z+Math.sin(k)*r,true,.4);if(dist(o,j)<3){o.olha=Math.atan2(j.x-o.x,j.z-o.z);if(!o.at.ac&&this.tf>2.5&&Math.random()<dt*1.2)o.at.acao('alegria',{ex:0,ez:0,saida:.3,ate:1.8})}}else if(o.t!==j.t&&this.tf>.8&&!o.at.ac&&Math.random()<dt*.5&&o.i<9)o.at.acao('lamenta',{entrada:.3,saida:.4})}
     if(!j.ac){const d=this.vai(j,F.x,F.z,true,1.2);if(!F.fez&&(d<7||this.tf>2.4)){F.fez=true;const v=Math.hypot(j.vx,j.vz);if(F.tipo==='joelhos'&&v>4.5){j.ac={tipo:'festa',t:0,ev:99,dur:3.4,raiz:true,trava:true};j.at.acao('joelhos',{entrada:.14,saida:.3})}else if(F.tipo==='mortal'){j.ac={tipo:'festa',t:0,ev:99,dur:1.6,raiz:true,trava:true};j.at.acao('mortal',{entrada:.12})}else{j.ac={tipo:'festa',t:0,ev:99,dur:F.tipo==='aviao'?4.1:2.5,raiz:true,trava:true};j.at.acao(F.tipo==='joelhos'?'alegria':F.tipo,{entrada:.16,saida:.3})}}}
   }
   // ---------- disputa de pênaltis ----------

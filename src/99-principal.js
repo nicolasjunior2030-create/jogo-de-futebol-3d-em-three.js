@@ -4,6 +4,8 @@ const CALMO=matchMedia('(prefers-reduced-motion: reduce)');
 const Carga={txt:document.getElementById('carga-txt'),bar:document.querySelector('#carga .trilho i'),async passo(f,t){if(this.txt&&t)this.txt.textContent=t;if(this.bar)this.bar.style.width=Math.round(f*100)+'%';await new Promise(r=>setTimeout(r,0))},fim(){const e=document.getElementById('carga');if(!e)return;e.classList.add('fim');setTimeout(()=>e.remove(),600)},erro(m){if(this.txt)this.txt.textContent=m}};
 // vista aérea do estádio, usada na aba Estádio e no visualizador de camadas
 const _dir=new THREE.Vector3();
+// celular em pé: altura de baixo, de cima e largura mínima de cada enquadramento (m)
+const ENQ_RET={corpo:[-.05,1.98,.95],rosto:[1.37,1.93,.36],costas:[.6,1.8,.85],pes:[-.05,.5,.8],perfil:[1.32,1.95,.42],busto:[1.02,1.95,.8],longe:[-.5,2.6,1.6]};
 function b_orbita(J,cam,t,dt,vis=false){const u=(CALMO.matches?.3:t*.012)%1,a=u*TAU+.9,C=J.C,P=J.palco;cam.cena=null;cam.p.set(Math.cos(a)*41,11.5,Math.sin(a)*28);cam.a.set(Math.cos(a+PI)*9,2.6,Math.sin(a+PI)*6);cam.v.set(0,0,0);cam.fov=C.aspect<1?62:46;cam.ab=1.6;cam.foco=46;cam.folga=.4;cam.alcance=46;C.position.copy(cam.p);C.lookAt(cam.a);C.fov=cam.fov;C.near=1;C.updateProjectionMatrix();J._m=null;P.vis[25]=vis;P.bola.oculta=!vis;P.visual(dt,cam)}
 const Jogo={
   estado:'carga',P:null,tMenu:0,luzCfg:null,din:1,fps:60,med:[],festaT:0,ledT:0,telT:0,escuro:0,escAlvo:0,treinoT:null,foco:'corpo',
@@ -21,7 +23,9 @@ const Jogo={
     addEventListener('visibilitychange',()=>{if(document.hidden&&this.estado==='jogo')this.pausa(true)});if(dados&&dados.tela)Tela.volta?.(dados);
   },
   palpite(){const m=matchMedia('(pointer:coarse)').matches,mem=navigator.deviceMemory||8,n=navigator.hardwareConcurrency||8;return m?(mem<=4||n<=4?'baixa':'media'):(mem<=4||n<=2?'media':'alta')},
-  tamanho(){const w=innerWidth,h=innerHeight,pr=Math.min(devicePixelRatio||1,Q.escala)*this.din;this.R.setPixelRatio(pr);this.R.setSize(w,h,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();this.H=h*pr},
+  // celular em pé: fração de cima da tela que o painel aberto deixa livre
+  mede_(){const s=Tela.atual;this.livre=!s?1:s.classList.contains('folha')?lim(s.getBoundingClientRect().top/innerHeight,.18,1):.56},
+  tamanho(){this.mede_();const w=innerWidth,h=innerHeight,pr=Math.min(devicePixelRatio||1,Q.escala)*this.din;this.R.setPixelRatio(pr);this.R.setSize(w,h,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();this.H=h*pr},
   // troca o nível gráfico em plena execução
   qualidade(n){this.nivel=n;Q=NIVEIS[n];this.din=1;this.med=[];this.campo.grama(...Q.grama);this.rG=0;this.tor.densidade(Q.torcida);this.luz.gotas.count=Q.chuva;this.luz.respingos.count=Math.floor(Q.chuva*.16);Fios.cache={};this.palco.monta();this.pos.fim();this.pos=criaPos(this.R,this.S,this.C,this.luz.cenaChuva);this.cenario(this.luzCfg);this.tamanho()},
   // estádio com a identidade de um clube, hora do dia, chuva e teto
@@ -42,8 +46,11 @@ const Jogo={
     if(this.foco==='estadio'){b_orbita(this,cam,t,dt);return}P.vis[25]=true;
     a.atualiza(dt);const m=CALMO.matches?0:Math.sin(t*.16)*.06,f=this.foco,F={corpo:[4.4,1.12,.98,30],rosto:[1.55,1.62,1.60,23],costas:[3.3,1.35,1.22,27],pes:[2.1,.42,.22,28],perfil:[2.6,1.5,1.42,25],busto:[2.5,1.5,1.36,26],longe:[9,1.7,1.5,34]}[f]||[4.4,1.12,.98,30];
     // desloca o enquadramento para o lado livre do painel
-    const an=.12+m,D=F[0]*(ret&&f==='corpo'?1.12:1),px=Math.sin(an)*D,pz=19+Math.cos(an)*D,q=Math.tan(F[3]*PI/360)*D,dx=ret?0:-(this.desl??.44)*q*larg,dy=ret?-(this.deslY??.42)*q:0;
-    cam.cena=null;const ap=cam.corta?1:1-Math.exp(-3.4*dt),c=Math.cos(an),s=Math.sin(an);const alvo=[px+c*dx,F[1]+dy,pz-s*dx,c*dx,F[2]+dy,19-s*dx,F[3],D];this._m=cam.corta||!this._m?alvo:this._m.map((v,i)=>lerp(v,alvo[i],ap));const M=this._m;cam.p.set(M[0],M[1],M[2]);cam.a.set(M[3],M[4],M[5]);cam.fov=M[6];cam.foco=M[7];cam.ab=f==='pes'?8:11;cam.folga=.1;cam.v.set(0,0,0);cam.alcance=9;cam.corta=false;
+    let D=F[0],yA=F[2];
+    if(ret){ // em pé: o assunto cabe inteiro na faixa livre acima do painel
+      const lv=this._lv??.56,X=ENQ_RET[f==='corpo'&&lv<.3?'busto':f]||ENQ_RET.corpo,H=Math.max((X[1]-X[0])/(lv*.94),X[2]/larg);D=H/2/Math.tan(Math.min(58,F[3]*1.32)*PI/360);yA=(X[0]+X[1])/2}
+    const yP=yA+F[1]-F[2],an=.12+m,px=Math.sin(an)*D,pz=19+Math.cos(an)*D,q=Math.tan(F[3]*PI/360)*D,dx=ret?0:-(this.desl??.44)*q*larg;
+    cam.cena=null;const ap=cam.corta?1:1-Math.exp(-3.4*dt),c=Math.cos(an),s=Math.sin(an);const alvo=[px+c*dx,yP,pz-s*dx,c*dx,yA,19-s*dx,F[3],D];this._m=cam.corta||!this._m?alvo:this._m.map((v,i)=>lerp(v,alvo[i],ap));const M=this._m;cam.p.set(M[0],M[1],M[2]);cam.a.set(M[3],M[4],M[5]);cam.fov=M[6];cam.foco=M[7];cam.ab=f==='pes'?8:11;cam.folga=.1;cam.v.set(0,0,0);cam.alcance=9;cam.corta=false;
     const C=this.C;C.position.copy(cam.p);C.lookAt(cam.a);let fov=M[6];if(ret)fov=Math.min(58,fov*1.32);C.fov=fov;C.near=.12;C.updateProjectionMatrix();{const k=f==='pes'?36:9,d=C.getWorldDirection(_dir);cam.foco=(a.P[k]-C.position.x)*d.x+(a.P[k+1]-C.position.y)*d.y+(a.P[k+2]-C.position.z)*d.z-(f==='costas'||f==='pes'?0:.07)}const b=P.bola;b.oculta=f==='rosto'||!!this.corre;b.p.set(.42,RB,19.42);b.v.set(0,0,0);b.w.set(0,0,0);b.atualiza(dt);P.visual(dt,cam);
   },
   // ---------- partida ----------
@@ -93,7 +100,7 @@ const Jogo={
         if(ctl.ap.camera){const l=Object.keys(CAMERAS);Conf.cam=cam.modo=l[(l.indexOf(cam.modo)+1)%l.length];cam.corta=true;cam.yp=null;gravaConf();Tela.aviso?.('Câmera: '+CAMERAS[cam.modo])}
         const [wx,wz]=cam.mundo(ctl.x,ctl.y);if(P.humano>=0)P.ctl={x:wx,z:wz,corre:ctl.corre,ap:ctl.ap,seg:ctl.seg,sol:ctl.sol};
         if(!pal.rep&&!this.travado){const n=Math.max(1,Math.ceil(dt/.0185)),h=dt/n;for(let i=0;i<n;i++){P.passo(h);if(this.P!==P)return;if(i===0&&P.ctl){P.ctl.ap={};P.ctl.sol={}}}if(P.treino)Treino.passo(P,dt)}
-        cam.passo(dt,P);pal.quadro(dt,cam);const T=P.tensao||0,q=P.posseDe();this.tor.alvo=[.12+(q===0?T*.42:T*.08),.1+(q===1?T*.36:T*.05)];
+        cam.passo(dt,P);if(P.festa){P.festa.cx=cam.p.x;P.festa.cz=cam.p.z}pal.quadro(dt,cam);const T=P.tensao||0,q=P.posseDe();this.tor.alvo=[.12+(q===0?T*.42:T*.08),.1+(q===1?T*.36:T*.05)];
       }
       if(!this.demo)Tela.hud(dt,P,cam);
     }
@@ -107,7 +114,8 @@ const Jogo={
     const cam=this.cam,C=this.C,pos=this.pos,D=cam.p.distanceTo(cam.a),F=U.foco.value,k=lim(cam.foco/Math.max(.1,D),0,1.4);F.set(lerp(cam.p.x,cam.a.x,k),0,lerp(cam.p.z,cam.a.z,k));const L=this.luz;L.alcance=cam.alcance;const r=cam.foco<16?6.2:cam.foco<30?12:24;if(r!==this.rG){this.rG=r;this.campo.grama(...Q.grama,r)}
     const px=2*Math.tan(C.fov*PI/360)/this.H;U.pix.value=px;uPix.value=px*.5;if(U.chaveDir){U.chaveDir.value.set(...L.h.dir);U.contraDir.value.set(-L.h.dir[0]*1.05,L.h.dir[1]*.92,-L.h.dir[2]*1.1)}L.passo(1/60);
     // com um painel aberto, desloca o quadro para o lado livre
-    const vw=innerWidth,vh=innerHeight,vo=(this.estado==='jogo'||this.foco==='estadio')&&Tela.atual&&vw/vh>.9&&vw>760?-Math.round(this.desl*vw/2):0,vk=vo+'x'+vw+'x'+vh;if(vk!==this._vo){this._vo=vk;if(vo)C.setViewOffset(vw,vh,vo,0,vw,vh);else C.clearViewOffset()}
+    const vw=innerWidth,vh=innerHeight,vo=(this.estado==='jogo'||this.foco==='estadio')&&Tela.atual&&vw/vh>.9&&vw>760?-Math.round(this.desl*vw/2):0,lv=vw/vh<.9&&Tela.atual?this.livre:1;this._lv=Math.abs((this._lv??lv)-lv)<.004?lv:lerp(this._lv,lv,.14);
+    const vy=Math.round((.5-this._lv/2)*vh),vk=vo+'x'+vy+'x'+vw+'x'+vh;if(vk!==this._vo){this._vo=vk;if(vo||vy)C.setViewOffset(vw,vh,vo,vy,vw,vh);else C.clearViewOffset()}
     const fx=this.semFx?0:1;pos.ao.value=pos.vinheta.value=fx;pos.foco.value=cam.foco;pos.abertura.value=Math.max(.01,cam.ab*Conf.bokeh*this.H/540*fx);pos.folga.value=cam.folga;pos.grao.value=Conf.grao*fx;pos.bloom.value=Conf.bloom*fx;pos.cor.value=Conf.cor*fx;pos.fade.value=this.escuro;pos.render();
   },
   // resolução dinâmica: segura a fluidez antes de cortar efeitos
