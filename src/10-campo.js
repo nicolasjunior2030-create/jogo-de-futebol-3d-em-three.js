@@ -36,14 +36,14 @@ function criaCampo(){
    const linha=smoothstep(aa,aa.negate(),d.sub(.06)).mul(mix(1,fib.mul(.9).add(.52),perto)).mul(.94);
    const base=corRelva(p).mul(mix(fib.mul(.9).add(.56),fib.mul(1.25).add(.2),perto));
    const m=chao.material;m.colorNode=mix(base,TINTA.mul(fib.mul(.35).add(.75)),linha);
-   const poca=texture(TEX.ruido,p.mul(1/6.1)).a;                                                    // onde a água acumula
-   m.roughnessNode=mix(float(.93),mix(.58,.2,smoothstep(.45,.75,poca)),U.molhado.mul(.95));
+   const poca=texture(TEX.ruido,p.mul(1/9.7)).a.mul(.7).add(texture(TEX.ruido,p.mul(1/31).add(.4)).a.mul(.3)).toVar();                                                    // onde a água acumula
+   m.roughnessNode=mix(float(.93),mix(.6,.3,smoothstep(.56,.84,poca)),U.molhado.mul(.95));
    m.normalNode=transformNormalToView(normalize(vec3(fib.sub(.5).mul(.55),1,texture(TEX.ruido,p.mul(.83).add(.37)).g.sub(.5).mul(.55))));
    m.aoNode=mix(float(1),fib.mul(.5).add(.62),perto);}
   G.add(chao);
   // ---- lâminas ----
   const lamina=(seg)=>{const v=[],i=[];for(let k=0;k<seg;k++){const t=k/seg,w=(1-t*.55)*.5;v.push(-w,t,0,w,t,0);if(k)i.push(k*2-2,k*2-1,k*2,k*2,k*2-1,k*2+1)}v.push(0,1,0);const n=seg*2;i.push(n-2,n-1,n);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(v.map((_,j)=>j%3===1?1:0),3));g.setIndex(i);return g};
-  const anel=(seg,larg,alt)=>{
+  const anel=(seg,larg,alt,raiz)=>{
     const m=new THREE.MeshLambertNodeMaterial({side:THREE.DoubleSide}),uLado=uniform(200),uCel=uniform(.06),uIn=uniform(0),uOut=uniform(8);
     const ii=instanceIndex.toFloat(),cel=vec2(ii.mod(uLado),floor(ii.div(uLado))).sub(uLado.mul(.5)).add(floor(U.foco.xz.div(uCel))).toVar();
     const sem=cel.x.add(4096).mul(8192).add(cel.y.add(4096)).toUint().toVar(),h=k=>hash(sem.add(uint(k*7919)));
@@ -59,10 +59,10 @@ function criaCampo(){
     const xz=p.add(dir.mul(lar)).add(curva);m.positionNode=vec3(xz.x,t.mul(H),xz.y);
     m.normalNode=transformNormalToView(vertexStage(normalize(vec3(curva.x.mul(9),1,curva.y.mul(9)))));
     const pintada=smoothstep(.075,.05,distLinha(p)),c=mix(corRelva(p,2).mul(mix(.74,1.42,h2)).mul(mix(vec3(1),vec3(1.22,1.05,.62),h1.mul(h1).mul(.55))),TINTA.mul(1.02),pintada.mul(step(.12,h3)));
-    m.colorNode=vertexStage(c.mul(mix(mix(.3,1.62,pow(positionGeometry.y,.75)),1.02,longe)));
+    m.colorNode=vertexStage(c.mul(mix(mix(raiz,1.8,pow(positionGeometry.y,.75)),1.02,max(longe,smoothstep(.95,.35,vivo)))));
     const M=new THREE.Mesh(lamina(seg),m);M.frustumCulled=false;M.receiveShadow=true;
     M.ajusta=(n,raioIn,raio)=>{const l=Math.floor(Math.sqrt(n));M.count=l*l;uLado.value=l;uOut.value=raio;uIn.value=raioIn;uCel.value=raio*2/l};return M};
-  const g0=anel(3,.0095,.046),g1=anel(2,.024,.05);G.add(g0,g1);
+  const g0=anel(3,.0095,.046,.42),g1=anel(2,.024,.05,.66);G.add(g0,g1);
   G.grama=(n0,n1,r=5.6)=>{g0.ajusta(n0,.001,r);g1.ajusta(n1,r*.86,r*3.2)};G.laminas=[g0,g1];
   // ---- gols ----
   const branco=new THREE.MeshStandardNodeMaterial({color:'#f4f5f2',roughness:.32,metalness:.05}),haste=new THREE.MeshStandardNodeMaterial({color:'#8d949c',roughness:.45,metalness:.6});

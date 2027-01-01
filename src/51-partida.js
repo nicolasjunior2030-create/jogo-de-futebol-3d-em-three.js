@@ -120,7 +120,9 @@ class Partida{
     const V=(d.cab?lerp(10.5,17,f):lerp(16.5,27.5+chu*.055,Math.pow(f,.8)))*(1+gauss()*.03);let ty=d.cab?acaso(.25,1.9):.22+2.05*Math.pow(f,1.7)+(f>.93?(f-.93)*22:0),tz=d.tz;
     tz+=gauss()*E*(.5+D*.072);ty=Math.max(.12,ty+gauss()*E*(.25+D*.036));if(ty<.3&&Math.random()<.5)ty=.12;
     const Tv=tempoChute(Math.max(1,D),V),cur=(d.curva??Math.sign(tz-p.z)*-.4)*lerp(26,10,f),w={x:0,y:cur,z:0};const L=Math.hypot(g-p.x,tz-p.z);w.x=-(tz-p.z)/L*lerp(20,4,f);w.z=(g-p.x)/L*lerp(20,4,f)*1;
-    const v=lancamento(p,{x:g,y:ty,z:tz},Tv,w);b.v.set(v.x,v.y,v.z);b.w.set(w.x,w.y,w.z);this.passe=null;this.imp=null;T.est.chutes++;this.chute={j,t:j.t,T0:this.tTot,D,noGol:Math.abs(tz)<CAMPO.golZ&&ty<CAMPO.golY,xg:this.xg(j.t,p.x,p.z)};if(this.chute.noGol)T.est.noGol++;j.nota+=.05;
+    // falta direta: a força escolhe a altura sobre a barreira (9,2 m) e no gol; o giro para a frente faz a bola cair
+    let Tv_=Tv;if(d.falta&&D>14){const u=9.2/D,yb=lerp(1.5,2.95,f);ty=Math.max(.2,lerp(.45,2.8,f)+gauss()*E*.5);tz=d.tz+gauss()*E*(.3+D*.04);Tv_=Math.sqrt(Math.max(.55,(yb-.11-u*(ty-.11))/(5.5*u*(1-u))));w.x=(tz-p.z)/L*14;w.z=-(g-p.x)/L*14}
+    const v=lancamento(p,{x:g,y:ty,z:tz},Tv_,w);b.v.set(v.x,v.y,v.z);b.w.set(w.x,w.y,w.z);this.passe=null;this.imp=null;T.est.chutes++;this.chute={j,t:j.t,T0:this.tTot,D,noGol:Math.abs(tz)<CAMPO.golZ&&ty<CAMPO.golY,xg:this.xg(j.t,p.x,p.z)};if(this.chute.noGol)T.est.noGol++;j.nota+=.05;
     this.golFoi=null;for(const o of this.T[1-j.t].j)if(o.i===0){o.rea=this.tTot+acaso(.10,.17)+(1-o.A.gol/100)*.16+(o.t!==this.humano?DIFIC[this.dif].rea*.35:.02);o.plano=null}
     this.ev('chute',{f:V,j,D});
   }
@@ -229,7 +231,7 @@ class Partida{
     if(c.tipo==='escanteio'){const o=mates.filter(o=>o.x*d>38).sort(()=>Math.random()-.5)[0];return this.executaCob(o?{tipo:'cruza',o,px:lim(o.x,-49,49),pz:o.z,alt:2.15,curva:Math.sign(c.z)*d*.5,reposicao:true}:{tipo:'cruza',dx:-.3*d,dz:-Math.sign(c.z),f:.6,reposicao:true},'chute')}
     if(c.tipo==='tiro'){const s=melhor(o=>DEFENSORES.has(o.f[0])?this.livre(o):-9);if(s&&this.livre(s)>9&&Math.random()<.6)return this.executaCob({tipo:'rasteiro',o:s,reposicao:true},'passe');const o=melhor(o=>(o.x*d>-12&&o.x*d<14?2:-4)+this.livre(o)*.2+o.A.fis*.02+Math.random()*2);return this.executaCob({tipo:'lanca',o,alt:1.9,reposicao:true},'bomba')}
     if(c.tipo==='penalti')return this.executaCob({tipo:'chute',f:acaso(.35,.8),tz:(Math.random()<.5?-1:1)*acaso(1.6,3.25)},'chute',.2);
-    const D=Math.hypot(d*CAMPO.mx-c.x,c.z);if(D<29&&!c.ind&&Math.abs(c.z)<19)return this.executaCob({tipo:'chute',f:acaso(.55,.82),tz:-Math.sign(c.z||1)*acaso(1.2,3.1)*(Math.random()<.7?1:-1),curva:Math.sign(c.z||1)*d*1.1},'chute',.2);
+    const D=Math.hypot(d*CAMPO.mx-c.x,c.z);if(D<29&&!c.ind&&Math.abs(c.z)<19)return this.executaCob({tipo:'chute',f:acaso(.55,.82),tz:-Math.sign(c.z||1)*acaso(1.2,3.1)*(Math.random()<.7?1:-1),curva:Math.sign(c.z||1)*d*1.1,falta:c.tipo==='falta'},'chute',.2);
     if(c.x*d>18){const o=mates.filter(o=>o.x*d>36).sort(()=>Math.random()-.5)[0];if(o)return this.executaCob({tipo:'cruza',o,alt:2.1},'chute')}
     const o=melhor(o=>{const D=dist(o,j);return(D>4&&D<32?0:-6)+this.livre(o)*.35+(o.x-j.x)*d*.05+this.livreLinha(j.t,j.x,j.z,o.x,o.z)*.5});this.executaCob({tipo:'rasteiro',o},'passe');
   }

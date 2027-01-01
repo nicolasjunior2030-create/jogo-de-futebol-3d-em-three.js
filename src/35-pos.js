@@ -1,5 +1,5 @@
 // CAMADA 5a: pós-processamento de transmissão — oclusão de ambiente, foco com bokeh, bloom, cor de TV, grão e antisserrilhado.
-function criaPos(R,S,C){
+function criaPos(R,S,C,cenaChuva){
   const P=new THREE.RenderPipeline(R);P.outputColorTransform=false;const A={P};
   A.foco=uniform(9);A.abertura=uniform(10);A.folga=uniform(.05);A.ao=uniform(1);A.bloom=uniform(1);A.cor=uniform(1);A.grao=uniform(1);A.vinheta=uniform(1);A.fade=uniform(0);A.lente=uniform(0);
   const cena=pass(S,C,{samples:0}),tCor=cena.getTextureNode('output'),tProf=cena.getTextureNode('depth'),vz=cena.getViewZNode();A.cena=cena;
@@ -20,6 +20,9 @@ function criaPos(R,S,C){
     const px=vec2(1).div(screenSize),s=k=>roda.sample(screenUV.add(px.mul(k))),b=s(vec2(1,.6)).add(s(vec2(-1,-.6))).add(s(vec2(-.6,1))).add(s(vec2(.6,-1))).mul(.25);
     hdr=vec4(mix(cheio.sample(screenUV).rgb,b.rgb,max(smoothstep(.5,1.7,abs(coc(dist(screenUV)))),sat(b.a))),1);
   }
+  // chuva em meia resolução, fora do desfoque; só é desenhada quando chove
+  const pc=pass(cenaChuva,C,{samples:0});pc.setResolutionScale(.5);const pinta=pc.updateBefore;pc.updateBefore=function(f){if(U.chuva.value>0)return pinta.call(this,f)};A.chuva=pc;
+  hdr=vec4(hdr.rgb.add(pc.getTextureNode('output').rgb.mul(U.chuva)),1);
   const hdrT=Q.bloom||Q.dof?convertToTexture(hdr):hdr;let luz=hdrT.rgb;
   if(Q.bloom){const bl=bloom(hdrT,.3,.6,1.3);A.blNo=bl;luz=luz.add(bl.rgb.mul(A.bloom))}
   // cor de transmissão: contraste, saturação, sombras frias e altas-luzes quentes
@@ -28,5 +31,5 @@ function criaPos(R,S,C){
     const c=screenUV.sub(.5);x.mulAssign(pow(dot(c,c).mul(1.9),1.35).mul(-.62).mul(A.vinheta).add(1));return vec4(sat(x),1)})();
   const lis=Q.aa==='smaa'?smaa(convertToTexture(final)):fxaa(convertToTexture(final));
   P.outputNode=Fn(()=>{const x=lis.rgb.toVar(),l=dot(x,vec3(.3,.6,.1)),n=hash(screenCoordinate.x.add(screenCoordinate.y.mul(1973)).add(floor(U.t.mul(24)).mod(97).mul(26699)));x.addAssign(n.sub(.5).mul(.042).mul(l.mul(-.65).add(1)).mul(A.grao));return vec4(mix(x,vec3(0),A.fade),1)})();
-  A.render=()=>{A.planos();P.render()};A.fim=()=>{P.dispose?.();cena.dispose?.()};return A;
+  A.render=()=>{A.planos();P.render()};A.fim=()=>{P.dispose?.();cena.dispose?.();pc.dispose?.()};return A;
 }

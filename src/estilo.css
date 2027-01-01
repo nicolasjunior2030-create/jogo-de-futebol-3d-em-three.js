@@ -167,3 +167,5 @@ details{border-bottom:1px solid var(--linha)}summary{min-height:44px;display:fle
 .col.c{gap:10px}
 .corpo>*{flex:none}
 .lista.cam button{align-items:flex-start;padding:10px;gap:14px}.lista.cam .num{width:24px;color:var(--meio)}.lista.cam b{font:600 23px/1.1 var(--t)}.lista.cam .on .num{color:var(--c1)}.lista.cam .sel .num{color:#fff}
+.so-placar>:is(.jog,.vel,.radar,.ajuda){visibility:hidden}
+.com-pens .aviso{top:calc(max(14px,env(safe-area-inset-top)) + 74px)}

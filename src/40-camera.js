@@ -17,7 +17,7 @@ class Cinegrafista{
     if(!this.corta&&dt>0)this.v.set((this.p.x-px)/dt,(this.p.y-py)/dt,(this.p.z-pz)/dt);else this.v.set(0,0,0);
     // em telas estreitas abre o ângulo para não perder a largura
     let fov=q.fov;if(asp<1.5)fov=2*Math.atan(Math.tan(fov*PI/360)*Math.min(1.75,Math.pow(1.5/asp,.72)))*180/PI;
-    this.fov=lerp(this.fov,fov,af);this.ab=lerp(this.ab,q.ab,af);this.folga=lerp(this.folga,q.folga??.1,af);this.foco=lerp(this.foco,q.foco??this.p.distanceTo(this.a),this.corta?1:1-Math.exp(-7*dt));this.corta=false;
+    this.fov=lerp(this.fov,fov,af);this.ab=lerp(this.ab,q.ab,af);this.folga=lerp(this.folga,q.folga??.1,af);this.foco=lerp(this.foco,q.fj?ateCab(q.fj,this.p.x,this.p.z):q.foco??this.p.distanceTo(this.a),this.corta||q.fj?1:1-Math.exp(-7*dt));this.corta=false;
     // respiração de câmera na mão e tremor de impacto
     this.trem=Math.max(0,this.trem-dt*1.8);const m=(q.mao??1)*.006+this.trem*.03,t=this.t,D=this.p.distanceTo(this.a);
     C.position.copy(this.p);C.lookAt(this.a.x+(Math.sin(t*1.7)+Math.sin(t*2.9+1)*.6)*m*D*.5,this.a.y+(Math.sin(t*2.1+2)+Math.sin(t*3.7)*.5)*m*D*.5,this.a.z);
@@ -26,10 +26,12 @@ class Cinegrafista{
   jogo(dt,P){
     const b=P.b.p,h=P.humano>=0,j=P.ctrl&&!P.ctrl.fora?P.ctrl:P.dono||P.ultimo||P.T[0].j[9]||P.J[0],d=h?P.T[P.humano].dir:1,z_=this.zoom;
     const cob=P.fase==='cobranca'?P.cob:null;
+    // segura o enquadramento do pênalti até a bola entrar ou sair
+    if(!cob&&this.pen&&this.modo!=='tatica'){const k=this.pen;if((this.t-k.t<2.1||P.disputa&&P.fase!=='fim')&&P.fase!=='gol'&&!this.corta){const u=passo(0,.5,this.t-k.t)*.45;return[{...k.q,a:[lerp(k.q.a[0],b.x,u),lerp(k.q.a[1],Math.max(.8,b.y),u),lerp(k.q.a[2],b.z,u)]},4,6]}this.pen=null}
     // bola parada decisiva: câmera atrás da bola
     if(cob&&(h&&cob.t===P.humano&&cob.j===P.ctrl||!h||cob.tipo==='penalti')&&cob.tipo!=='saida'&&this.modo!=='tatica'){
-      const dd=P.T[cob.t].dir;let a=P.mira?P.mira.a:Math.atan2(dd,0);if(cob.tipo==='penalti')a=Math.atan2(dd*CAMPO.mx-cob.x,(P.mira?.z||0)*.35-cob.z);const s=Math.sin(a),c=Math.cos(a),L=cob.tipo==='penalti'?6.4:cob.tipo==='tiro'?9:6.8,y=cob.tipo==='penalti'?1.75:cob.tipo==='escanteio'?3:2.5,ld=cob.tipo==='penalti'?.7:1.1;
-      this.yaw=a;const x=lim(cob.x-s*L+c*ld,-56.4,56.4),z=lim(cob.z-c*L-s*ld,-37.4,37.4);return[{p:[x,y,z],a:[cob.x+s*6,1.05,cob.z+c*6],fov:41,ab:6,foco:Math.hypot(cob.x-x,cob.z-z)+2.5,folga:.22},3.2,4.5]}
+      const dd=P.T[cob.t].dir;let a=P.mira?P.mira.a:Math.atan2(dd,0);if(cob.tipo==='penalti')a=Math.atan2(dd*CAMPO.mx-cob.x,(P.mira?.z||0)*.35-cob.z);const s=Math.sin(a),c=Math.cos(a),pe=cob.tipo==='penalti',G=Math.hypot(dd*CAMPO.mx-cob.x,cob.z),fa=cob.tipo==='falta'&&G<34,L=pe?8.2:fa?7.6:cob.tipo==='tiro'?9:6.8,y=pe?2.15:fa?2.75:cob.tipo==='escanteio'?3:2.5,ld=pe?2.5:fa?2.3:1.1;
+      this.yaw=a;const x=lim(cob.x-s*L+c*ld,-56.4,56.4),z=lim(cob.z-c*L-s*ld,-37.4,37.4);const q=pe?{p:[x,y,z],a:[cob.x+s*8,1.1,cob.z+c*8],fov:36,ab:4.5,foco:L+5,folga:.42}:fa?{p:[x,y,z],a:[cob.x+s*9,1.25,cob.z+c*9],fov:37,ab:4.5,foco:L+G*.55,folga:.5}:{p:[x,y,z],a:[cob.x+s*6,1.05,cob.z+c*6],fov:41,ab:6,foco:Math.hypot(cob.x-x,cob.z-z)+2.5,folga:.22};this.pen=pe?{q,t:this.t}:null;return[q,3.2,4.5]}
     if(this.modo==='tv'||!h&&this.modo==='pro'){this.yaw=PI;const x=lim(b.x*.8,-40,40),D=Math.hypot(x-b.x,55-b.z);this.alcance=38;return[{p:[x,14.6*this.altura,55],a:[b.x*.97,.6,b.z*.62-1.2],fov:lim(1450/D/z_,18,36),ab:2.4,foco:D,folga:.2,mao:.12},2.1,3.4]}
     if(this.modo==='tatica'){this.yaw=PI;this.alcance=46;const x=lim(b.x*.9,-42,42);return[{p:[x,31*this.altura,lim(b.z*.5,-14,14)+31],a:[x,0,lim(b.z*.6,-16,16)-1],fov:38/z_,ab:1,foco:42,folga:.4,mao:.05},2.2,2.6]}
     const tem=P.dono===j||P.maos===j,vx=j.vx,vz=j.vz,sep=Math.hypot(b.x-j.x,b.z-j.z);
@@ -50,11 +52,11 @@ const PLANOS={
   // voo de abertura do canto do estádio até o centro
   voo:(dur=5)=>({dur,f:u=>{const k=u*u*(3-2*u),a=-2.5+k*.95,r=lerp(58,33,k);return{p:[Math.cos(a)*r,lerp(23,7,k),-Math.sin(a)*r*.62],a:[0,lerp(7,1.5,k),0],fov:lerp(52,40,k),ab:2,foco:r,folga:.3,mao:.1}}}),
   // travelling baixo diante de uma linha de jogadores
-  fila:(P,t,dur=4.6)=>({dur,f:u=>{const L=P.T[t].j.filter(j=>!j.fora&&j.i>0).sort((a,b)=>a.z-b.z),d=P.T[t].dir,z=lerp(L[1].z,L[L.length-3].z,u),j=L.reduce((m,o)=>Math.abs(o.z-z)<Math.abs(m.z-z)?o:m);const x=j.x+d*4.1;return{p:[x,1.55,z+1],a:[j.x,1.5,z-.4],fov:33,ab:12,foco:ateCab(j,x,z+1),folga:.09}},kp:4,ka:3}),
+  fila:(P,t,dur=4.6)=>({dur,f:u=>{const L=P.T[t].j.filter(j=>!j.fora&&j.i>0).sort((a,b)=>a.z-b.z),d=P.T[t].dir,z=lerp(L[1].z,L[L.length-3].z,u),j=L.reduce((m,o)=>Math.abs(o.z-z)<Math.abs(m.z-z)?o:m);const x=j.x+d*4.1;return{p:[x,1.55,z+1],a:[j.x,1.5,z-.4],fov:33,ab:12,fj:j,folga:.09}},kp:4,ka:3}),
   // rosto de um jogador, com leve órbita
-  rosto:(j,dur=3.4,lado=1,r=1.9)=>({dur,f:u=>{const a=j.yaw+lado*lerp(.62,.32,u),x=j.x+Math.sin(a)*r,z=j.z+Math.cos(a)*r,e=j.at.esc;return{p:[x,1.55*e,z],a:[j.x,1.52*e,j.z],fov:26,ab:12,foco:ateCab(j,x,z),folga:.09}},kp:7,ka:7}),
+  rosto:(j,dur=3.4,lado=1,r=1.9)=>({dur,f:u=>{const a=j.yaw+lado*lerp(.62,.32,u),x=j.x+Math.sin(a)*r,z=j.z+Math.cos(a)*r,e=j.at.esc;return{p:[x,1.55*e,z],a:[j.x,1.52*e,j.z],fov:26,ab:12,fj:j,folga:.09}},kp:7,ka:7}),
   // comemoração: de baixo, recuando à frente de quem fez o gol
-  festa:(j,dur=6,lado=1)=>({dur,f:u=>{const a=j.yaw+lado*lerp(.75,.25,u),r=lerp(4.4,6.2,u);return{p:[lim(j.x+Math.sin(a)*r,-56.6,56.6),lerp(.75,1.35,u),lim(j.z+Math.cos(a)*r,-37.4,37.4)],a:[j.x,1.05,j.z],fov:40,ab:11,foco:Math.hypot(lim(j.x+Math.sin(a)*r,-56.6,56.6)-j.x,lim(j.z+Math.cos(a)*r,-37.4,37.4)-j.z),folga:.08}},kp:3.4,ka:6}),
+  festa:(j,dur=6,lado=1)=>({dur,f:u=>{const a=j.yaw+lado*lerp(.75,.25,u),r=lerp(4.4,6.2,u);return{p:[lim(j.x+Math.sin(a)*r,-56.6,56.6),lerp(.75,1.35,u),lim(j.z+Math.cos(a)*r,-37.4,37.4)],a:[j.x,1.05,j.z],fov:40,ab:10,fj:j,folga:.14}},kp:7,ka:8}),
   // replay lateral em teleobjetiva
   tele:(alvo,lado,dur)=>({dur,f:()=>{const b=alvo();return{p:[b.x*.75+lado*4,3.1,37.2],a:[b.x,1,b.z],fov:lim(560/Math.hypot(37-b.z,6),13,30),ab:10,foco:Math.hypot(b.x*.25-lado*4,37.2-b.z),folga:.08}},kp:3,ka:7}),
   // replay de dentro do gol, atrás da rede

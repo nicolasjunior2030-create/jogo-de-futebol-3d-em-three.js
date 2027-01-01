@@ -33,7 +33,7 @@ class Palco{
       const u=1-j.gas;Ficha.por(j.id,0,this.info[j.id].v.tom,.1+u*.35,lim(.3+(1-j.teto)*1.2+u*.4,0,1),U.molhado.value);if(j.ac?.raiz&&(j.ac.tipo==='carrinho'||j.ac.tipo==='mergulho'||j.ac.tipo==='queda'))Ficha.por(j.id,14,Math.min(1,Ficha.ler(j.id,14,0)+dt*(U.molhado.value*.5+.12)),Ficha.ler(j.id,14,1),Ficha.ler(j.id,14,2));a.atualiza(dt)}
     for(const o of[P.juiz,...P.bandeiras]){const a=o.at;a.x=o.x;a.z=o.z;a.yaw=o.yaw;a.vx=o.vx;a.vz=o.vz;a.alvo=alvo;a.atualiza(dt)}
     bol.oculta=false;bol.atualiza(dt,.02,cam.v);this.grava(dt);this.visual(dt,cam);
-    const c=P.ctrl,m=this.marcador&&P.humano>=0&&c&&!c.fora&&!cam.cena&&P.fase!=='gol';this.anel.visible=this.seta.visible=!!m;if(m){const a=c.at,y=a.P[10]+.36;this.anel.position.set(a.P[0],.012,a.P[2]);this.seta.position.set(a.P[9],y+Math.sin(a.t*3)*.015,a.P[11]);this.seta.rotation.y=cam.yaw;const s=lim(cam.p.distanceTo(this.seta.position)/14,.62,2.6);this.seta.scale.setScalar(s)}
+    const c=P.ctrl,m=this.marcador&&P.humano>=0&&c&&!c.fora&&!cam.cena&&P.fase!=='gol'&&!(P.fase==='cobranca'&&P.cob&&P.cob.tipo==='penalti')&&!P.disputa;this.anel.visible=this.seta.visible=!!m;if(m){const a=c.at,y=a.P[10]+.36;this.anel.position.set(a.P[0],.012,a.P[2]);this.seta.position.set(a.P[9],y+Math.sin(a.t*3)*.015,a.P[11]);this.seta.rotation.y=cam.yaw;const s=lim(cam.p.distanceTo(this.seta.position)/14,.62,2.6);this.seta.scale.setScalar(s)}
   }
   // nível de detalhe, cabelo, tecido, sombras de contato e grama pisada
   visual(dt,cam){

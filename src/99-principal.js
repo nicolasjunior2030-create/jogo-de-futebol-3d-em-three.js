@@ -15,15 +15,15 @@ const Jogo={
     await Carga.passo(.14,'Cortando a grama');TEX.ruido=texturaRuido();const campo=this.campo=criaCampo(),est=this.est=criaEstadio();campo.laminas.forEach(m=>m.userData.semSonda=true);S.add(campo,est);campo.grama(...Q.grama);
     await Carga.passo(.34,'Aquecendo os jogadores');await Promise.all([carregaCorpo(),carregaAnim(),carregaFontes()]);criaEstampas();calibraAnim();
     await Carga.passo(.56,'Enchendo a arquibancada');this.tor=criaTorcida(R,S,est);
-    await Carga.passo(.7,'Acendendo os refletores');this.luz=criaLuz(R,S,est,campo);this.cam=new Cinegrafista(C);this.palco=new Palco({R,S,est,campo});this.pos=criaPos(R,S,C);this.tamanho();addEventListener('resize',()=>this.tamanho());
-    aplicaEdicoes();this.cenario({clube:Clube(Conf.time),hora:'noite',chuva:false});Object.assign(NC,{Jogo,THREE,U,Conf,Craque,Clubes,Clube,Entrada,Tela,Carreira:Carreira_,Loja,PLANOS,R,S,C,TEX,Ficha,Anim,backend:this.backend,get P(){return Jogo.P}});
+    await Carga.passo(.7,'Acendendo os refletores');this.luz=criaLuz(R,S,est,campo);this.cam=new Cinegrafista(C);this.palco=new Palco({R,S,est,campo});this.pos=criaPos(R,S,C,this.luz.cenaChuva);this.tamanho();addEventListener('resize',()=>this.tamanho());
+    aplicaEdicoes();this.cenario({clube:Clube(Conf.time),hora:'noite',chuva:false});Object.assign(NC,{Jogo,THREE,U,Conf,Craque,Clubes,Clube,Entrada,Tela,Carreira:Carreira_,Loja,Treino,Som,PLANOS,R,S,C,TEX,Ficha,Anim,backend:this.backend,get P(){return Jogo.P}});
     await Carga.passo(.86,'Afinando a torcida');Entrada.liga();Som.prepara?.();Tela.monta();this.menu();this.ant=performance.now();this.quadro(this.ant,true);await Carga.passo(1);R.setAnimationLoop(t=>this.quadro(t));Carga.fim();NC.pronto=true;
     addEventListener('visibilitychange',()=>{if(document.hidden&&this.estado==='jogo')this.pausa(true)});if(dados&&dados.tela)Tela.volta?.(dados);
   },
   palpite(){const m=matchMedia('(pointer:coarse)').matches,mem=navigator.deviceMemory||8,n=navigator.hardwareConcurrency||8;return m?(mem<=4||n<=4?'baixa':'media'):(mem<=4||n<=2?'media':'alta')},
   tamanho(){const w=innerWidth,h=innerHeight,pr=Math.min(devicePixelRatio||1,Q.escala)*this.din;this.R.setPixelRatio(pr);this.R.setSize(w,h,false);this.C.aspect=w/h;this.C.updateProjectionMatrix();this.H=h*pr},
   // troca o nível gráfico em plena execução
-  qualidade(n){this.nivel=n;Q=NIVEIS[n];this.din=1;this.med=[];this.campo.grama(...Q.grama);this.rG=0;this.tor.densidade(Q.torcida);this.luz.gotas.count=Q.chuva;this.luz.respingos.count=Math.floor(Q.chuva*.16);Fios.cache={};this.palco.monta();this.pos.fim();this.pos=criaPos(this.R,this.S,this.C);this.cenario(this.luzCfg);this.tamanho()},
+  qualidade(n){this.nivel=n;Q=NIVEIS[n];this.din=1;this.med=[];this.campo.grama(...Q.grama);this.rG=0;this.tor.densidade(Q.torcida);this.luz.gotas.count=Q.chuva;this.luz.respingos.count=Math.floor(Q.chuva*.16);Fios.cache={};this.palco.monta();this.pos.fim();this.pos=criaPos(this.R,this.S,this.C,this.luz.cenaChuva);this.cenario(this.luzCfg);this.tamanho()},
   // estádio com a identidade de um clube, hora do dia, chuva e teto
   cenario(o){
     const c=o.clube,v=o.visita,teto=o.teto||(Conf.teto==='clube'?c.teto:Conf.teto);this.luzCfg=o;U.clube1.value.set(c.c1);U.clube2.value.set(difCor(c.c1,c.c2)<.2?'#ffffff':c.c2);U.visit1.value.set(v?v.c1:c.c1);U.visit2.value.set(v?v.c2:c.c2);U.corte.value=o.corte??c.corte;

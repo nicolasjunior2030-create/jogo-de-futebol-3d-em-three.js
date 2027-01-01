@@ -54,7 +54,7 @@ Object.assign(Partida.prototype,{
     for(const a of['passe','chute','cruza','enfia']){if(c.ap[a])this.carga={a,h:0};if(!this.carga||this.carga.a!==a)continue;this.carga.h=Math.min(1,c.seg[a]/.85);if(!(c.sol[a]||c.seg[a]>=.85))continue;const h=c.sol[a]?Math.min(1,c.sol[a]/.85):1;this.carga=null;c.seg[a]=0;
       if(q.tipo==='lateral'){const o=this.alvoPasse(j,dx,dz,a==='passe'?0:Math.max(.3,h*.6),'rasteiro');this.lateral(j,{o,dx,dz});return}
       if(q.tipo==='penalti'){this.executaCob({tipo:'chute',f:Math.max(.2,h),tz:M.z,curva:0},'chute');return}
-      if(a==='chute'&&q.tipo!=='saida'&&q.tipo!=='tiro'){const g=d*CAMPO.mx,tz=q.z+Math.tan(Math.atan2(dz,dx*d))*(g-q.x)*d;this.executaCob({tipo:'chute',f:Math.max(.3,h),tz:lim(tz,-9,9),curva:Math.sign(q.z||1)*d*1.1},'chute');return}
+      if(a==='chute'&&q.tipo!=='saida'&&q.tipo!=='tiro'){const g=d*CAMPO.mx,tz=q.z+Math.tan(Math.atan2(dz,dx*d))*(g-q.x)*d;this.executaCob({tipo:'chute',f:Math.max(.3,h),tz:lim(tz,-9,9),curva:Math.sign(q.z||1)*d*1.1,falta:q.tipo==='falta'},'chute');return}
       const o=this.alvoPasse(j,dx,dz,h>.2?h:0,a==='passe'?'rasteiro':'cruza'),rep=q.tipo==='tiro'||q.tipo==='escanteio';if(a==='passe'||q.tipo==='saida')this.executaCob({tipo:'rasteiro',o:o||q.o,dx,dz,f:h,reposicao:rep},'passe');
       else this.executaCob({tipo:q.tipo==='tiro'?'lanca':'cruza',o:q.tipo==='escanteio'?null:o,dx,dz,f:Math.max(.3,h),alt:2.05,curva:q.tipo==='escanteio'?Math.sign(q.z)*d*.5:0,reposicao:rep},q.tipo==='tiro'?'bomba':'chute');return}
   }

@@ -46,7 +46,7 @@ Object.assign(Tela,{
     const H=this.H;if(H.raiz.hidden)return;
     if(this.fxT>0){this.fxT-=dt;if(this.fxT<=0){H.faixa?.remove();H.faixa=null}}
     if(this.avT>0){this.avT-=dt;if(this.avT<=0)H.aviso.hidden=true}else if(this.fila.length&&!H.faixa){const [t,c,s]=this.fila.shift();H.aviso.replaceChildren(...(c?[el('i',{estilo:{background:c}})]:[]),t);H.aviso.hidden=false;this.avT=s}
-    if(H.jogo.hidden)return;const tx=(e,v)=>{if(e._v!==v){e._v=v;e.textContent=v}};
+    if(H.jogo.hidden)return;H.jogo.classList.toggle('so-placar',P.fase==='gol');H.raiz.classList.toggle('com-pens',!!P.disputa||!!P.treino);const tx=(e,v)=>{if(e._v!==v){e._v=v;e.textContent=v}};
     tx(H.g,P.T[0].gols+' - '+P.T[1].gols);tx(H.r,P.disputa?'Pênaltis':relogioTxt(P.relogio));
     if(P.disputa){const k=JSON.stringify(P.disputa.n);if(k!==this.pk){this.pk=k;H.pen.hidden=false;H.pen.replaceChildren(...P.disputa.n.map((L,t)=>el('span',{},Array.from({length:Math.max(5,P.disputa.n[0].length,P.disputa.n[1].length)},(_,i)=>el('i',{cls:L[i]===1?'g':L[i]===0?'n':''})))))}}
     const j=P.ctrl;if(P.humano>=0&&j){tx(H.nu,String(j.n.num));tx(H.no,nomeJ(j.n));const D=H.dots.children,g=j.gas*NDOT,m=j.teto*NDOT;for(let i=0;i<NDOT;i++){const l=lim(g-i,0,1),c=l>.02?corFolego((i+.5)/NDOT):i<m?'#ffffff40':'#ffffff14',k=c+(l>.02&&l<.98?l.toFixed(1):'');if(D[i]._v!==k){D[i]._v=k;D[i].style.background=c;D[i].style.opacity=l>.02&&l<.98?.35+.65*l:1}}
@@ -65,7 +65,7 @@ Object.assign(Tela,{
   ajudaPasso(P,nossa){
     const H=this.H;if(!Conf.dicas||P.humano<0||this.toque_){H.ajuda.hidden=true;return}this.dica+=.08;const c=P.cob,meu=P.fase==='cobranca'&&c&&c.t===P.humano&&c.j===P.ctrl&&!c.vai&&!c.indo;let L=null;
     if(meu)L=c.tipo==='penalti'?[['←→','Canto'],['chute','Segure e solte']]:c.tipo==='saida'||c.tipo==='lateral'?[['passe','Tocar']]:[['←→','Mirar'],['passe','Curto'],['cruza','Cruzar'],...(c.tipo==='tiro'?[]:[['chute','Bater direto']])];
-    else if(P.fase==='jogo'&&(this.dica<45||this.treinoAj))L=P.soEu>=0&&P.dono&&P.dono!==P.ctrl&&nossa?[['passe','Pedir a bola'],['corre','Correr']]:nossa?[['passe','Passe'],['chute','Chute'],['cruza','Cruzar'],['enfia','Enfiar'],['drible','Drible'],['corre','Correr']]:[['passe','Roubar'],['chute','Carrinho'],['cruza','Chamar mais um'],['enfia','Goleiro sai'],['troca','Trocar']];
+    else if(P.fase==='jogo'&&!P.treino&&this.dica<45)L=P.soEu>=0&&P.dono&&P.dono!==P.ctrl&&nossa?[['passe','Pedir a bola'],['corre','Correr']]:nossa?[['passe','Passe'],['chute','Chute'],['cruza','Cruzar'],['enfia','Enfiar'],['drible','Drible'],['corre','Correr']]:[['passe','Roubar'],['chute','Carrinho'],['cruza','Chamar mais um'],['enfia','Goleiro sai'],['troca','Trocar']];
     const k=L?L.map(x=>x.join()).join('|')+Entrada.ultimo:'';if(k===this.ajT)return;this.ajT=k;H.ajuda.hidden=!L;if(L)H.ajuda.replaceChildren(...L.map(([a,t])=>el('span',{},el('kbd',{},a==='←→'?(Entrada.ultimo==='controle'?'Analógico':nomeTecla(Entrada.mapa().esq[0])+' '+nomeTecla(Entrada.mapa().dir[0])):Entrada.rotulo(a)),t)));
   },
   // ---------- pausa ----------

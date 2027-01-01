@@ -1,7 +1,7 @@
 // CAMADA 4: refletores com sombra suave, luz de área, iluminação global por sonda, feixes na névoa, chuva e superfície molhada.
 const HORAS={
   noite:{nome:'Noite',arq:[.6,.68,.86],lamp:1,noite:1,ceuA:'#050a18',ceuB:'#1b2540',chave:['#fff3df',3.1],contra:['#dfe9ff',2.5],lado:['#fff8ec',.62],ceu:['#a9bfe8',.42],chao:'#4d7a2c',nevoa:[.030,.040,.066],dens:.0062,dir:[.62,1,.72],amb:.75,exp:1.02},
-  tarde:{nome:'Fim de tarde',arq:[1.05,.78,.66],lamp:.7,noite:.25,ceuA:'#2c4a86',ceuB:'#ff9552',chave:['#ffd2a0',3],contra:['#ffb07a',1.9],lado:['#ffe9cf',.5],ceu:['#ffc9a0',.55],chao:'#5b7a2c',nevoa:[.21,.135,.10],dens:.0048,dir:[.95,.8,.5],amb:.8,exp:1},
+  tarde:{nome:'Fim de tarde',arq:[.98,.86,.82],lamp:.7,noite:.25,ceuA:'#2c4a86',ceuB:'#ff9552',chave:['#ffe3c2',3.2],contra:['#ffc79c',1.7],lado:['#fff0de',.5],ceu:['#e6d3d6',.6],chao:'#5b7a2c',nevoa:[.155,.125,.125],dens:.0048,dir:[.95,.8,.5],amb:.8,exp:1},
   dia:{nome:'Dia',arq:[1.5,1.62,1.8],lamp:.05,noite:0,ceuA:'#2569c9',ceuB:'#bcd9f3',chave:['#fff6e2',4.1],contra:['#d7e8ff',.7],lado:['#eef5ff',.35],ceu:['#cfe2ff',.95],chao:'#6b9a3c',nevoa:[.42,.52,.63],dens:.0022,dir:[.45,1,.6],amb:1,exp:.86}};
 
 function criaLuz(R,S,est,campo){
@@ -32,9 +32,9 @@ function criaLuz(R,S,est,campo){
   // ---- chuva: riscos verticais em volta da câmera e respingos no gramado ----
   const caixa=vec3(26,15,26),chuva=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));
   {const m=chuva.material,h=k=>hash(instanceIndex.add(uint(k*104729))),b=vec3(h(1),h(2),h(3)).mul(caixa),vel=vec3(1.1,mix(-10.5,-8.2,h(4)),.5),c=cameraPosition,rel=b.add(vel.mul(U.t)).sub(c).mod(caixa).sub(caixa.mul(.5)),pos=c.add(rel).add(vec3(0,2.4,0)).toVar();
-   const eixo=normalize(vel),olho=normalize(c.sub(pos)),lado=normalize(cross(eixo,olho)),comp=mix(.28,.52,h(5));m.positionNode=pos.add(eixo.mul(positionLocal.y.mul(comp))).add(lado.mul(positionLocal.x).mul(length(rel).mul(.00055).add(.0035)));
-   const lum=mix(.35,1,h(6)).mul(smoothstep(13,7,length(rel))).mul(smoothstep(.6,1.6,length(rel)));m.colorNode=vec3(.72,.82,1).mul(vertexStage(lum)).mul(smoothstep(.5,.0,abs(uv().y.sub(.5)))).mul(smoothstep(.5,.1,abs(uv().x.sub(.5)))).mul(U.chuva).mul(U.arq.y.mul(.3).add(.12)).mul(1.15);}
-  chuva.frustumCulled=false;chuva.count=Q.chuva;chuva.renderOrder=8;S.add(chuva);L.gotas=chuva;
+   const eixo=normalize(vel),olho=normalize(c.sub(pos)),lado=normalize(cross(eixo,olho)),comp=mix(.34,.72,h(5));m.positionNode=pos.add(eixo.mul(positionLocal.y.mul(comp))).add(lado.mul(positionLocal.x).mul(max(length(rel).mul(U.pix).mul(2.2),.0045)));
+   const lum=mix(.35,1,h(6)).mul(smoothstep(13,7,length(rel))).mul(smoothstep(.6,1.6,length(rel)));m.colorNode=vec3(.72,.82,1).mul(vertexStage(lum)).mul(smoothstep(.5,.0,abs(uv().y.sub(.5)))).mul(smoothstep(.5,.1,abs(uv().x.sub(.5)))).mul(U.chuva).mul(U.arq.y.mul(.26).add(.16));}
+  chuva.frustumCulled=false;chuva.count=Q.chuva;L.cenaChuva=new THREE.Scene();L.cenaChuva.add(chuva);L.gotas=chuva;
   const resp=new THREE.Mesh(new THREE.PlaneGeometry(1,1).translate(0,.5,0),new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));
   {const m=resp.material,f=instanceIndex.toFloat(),T_=U.t.mul(2.6).add(hash(instanceIndex)),cic=floor(T_),vida=fract(T_).toVar(),h=k=>hash(instanceIndex.add(cic.toUint().mul(7919)).add(uint(k*31337))),p=U.foco.xz.add(vec2(h(1),h(2)).sub(.5).mul(30)),base=vec3(p.x,.012,p.y),lado=normalize(cross(vec3(0,1,0),cameraPosition.sub(base))),esc=mix(.05,.1,h(3)).mul(vida.mul(.8).add(.35));void f;
    m.positionNode=base.add(lado.mul(positionLocal.x.mul(esc).mul(1.7))).add(vec3(0,positionLocal.y.mul(esc),0));const x=uv().x.sub(.5).mul(2),y=uv().y,cor_=abs(y.sub(abs(x).mul(.85))).toVar();
