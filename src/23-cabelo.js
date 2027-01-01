@@ -4,7 +4,7 @@ const CORTES=[
   {nome:'Careca',topo:0,lado:0,y0:1.6,y1:1.7},
   {nome:'Raspado',topo:.006,lado:.004,y0:1.62,y1:1.70,dens:1.15,dir:'raiz'},
   {nome:'Degradê',topo:.026,lado:.003,y0:1.655,y1:1.705,dir:'frente',flex:.2},
-  {nome:'Topete',topo:.062,lado:.006,y0:1.665,y1:1.71,dir:'topete',flex:.45},
+  {nome:'Topete',topo:.05,lado:.006,y0:1.665,y1:1.712,dir:'topete',flex:.45},
   {nome:'Cacheado',topo:.062,lado:.006,y0:1.655,y1:1.70,cacho:.0085,dir:'raiz',flex:.5,larg:1.15},
   {nome:'Black power',topo:.088,lado:.07,y0:1.60,y1:1.70,cacho:.0075,dir:'raiz',flex:.35,larg:1.3,vol:1},
   {nome:'Moicano',topo:.05,lado:.003,y0:1.655,y1:1.69,moic:.026,dir:'topete',flex:.35},
@@ -42,7 +42,7 @@ const Fios={cache:{},K:8,raizes:null,
       let d=nm([nn[0]+(r()-.5)*.35,nn[1]+(r()-.5)*.35,nn[2]+(r()-.5)*.35]),x=p.slice();const sg=L/7,k0=r(),ex=nm([nn[2],.1,-nn[0]]),ey=nm([nn[1]*ex[2]-nn[2]*ex[1],nn[2]*ex[0]-nn[0]*ex[2],nn[0]*ex[1]-nn[1]*ex[0]]);
       for(let k=0;k<8;k++){const f=k/7;if(k){
         let al=d;if(c.dir==='frente')al=[nn[0]*.5,nn[1]*.6,nn[2]*.4+.55];
-        else if(c.dir==='topete'){const fr=passo(.02,.10,p[2]);al=[nn[0]*.35,.95-.75*f*(1-fr*.4),lerp(-.75,.35-1.5*f,fr)]}
+        else if(c.dir==='topete'){const fr=passo(.02,.10,p[2]);al=[nn[0]*.3,lerp(.34,.86,fr)-.95*f*(1-fr*.3),lerp(-.95,.3-1.9*f,fr)]}
         else if(c.dir==='lado')al=[.95,.25-.9*f,.28-.1*f+nn[2]*.2];
         else if(c.dir==='solto'){const la=p[2]>.03?Math.sign(p[0]+(r()-.5)*.004||1):nn[0]*1.6+(r()-.5)*.5;al=[(nn[0]*.35+la*.26)*(1-f)**1.5-Math.sign(x[0])*.16*f,.2-2.6*f,(-.8+nn[2]*.1)*(1-f)**1.3]}
         else if(c.dir==='coque'){const a_=[0,1.712,-.052];al=nm([a_[0]-x[0],a_[1]-x[1],a_[2]-x[2]])}
@@ -61,7 +61,7 @@ class Cabeleira{
     const G=this.G=10;this.d=new Float32Array(G**3*3);this.v=new Float32Array(G**3*3);this.half=new Uint16Array(G**3*4);this.tv=new THREE.Data3DTexture(this.half,G,G,G);this.tv.format=THREE.RGBAFormat;this.tv.type=THREE.HalfFloatType;this.tv.minFilter=this.tv.magFilter=THREE.LinearFilter;this.tv.needsUpdate=true;
     this.uid=uniform(0);this.flex=uniform(.3);this.larg=uniform(1);const vazio=new THREE.DataTexture(new Float32Array(9*112*4),9*112,1,THREE.RGBAFormat,THREE.FloatType);vazio.needsUpdate=true;this.tx=textureLoad(vazio,ivec2(0,0));
     const g=new THREE.BufferGeometry(),p=[],ix=[];for(let k=0;k<8;k++){p.push(-1,k,0,1,k,0);if(k)ix.push(k*2-2,k*2-1,k*2,k*2,k*2-1,k*2+1)}g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(p.map((_,i)=>i%3===2?1:0),3));g.setIndex(ix);
-    const m=new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide,roughness:.5,metalness:0}),ii=instanceIndex.toInt(),ln=this.uid.toInt(),cx=ii.mod(112).mul(9),cy=ii.div(112),le=k=>this.tx.load?this.tx.load(ivec2(cx.add(k),cy)):textureLoad(this.tx,ivec2(cx.add(k),cy));
+    const m=new THREE.MeshPhysicalNodeMaterial({side:THREE.DoubleSide,roughness:.5,metalness:0,specularIntensity:.3}),ii=instanceIndex.toInt(),ln=this.uid.toInt(),cx=ii.mod(112).mul(9),cy=ii.div(112),le=k=>this.tx.load?this.tx.load(ivec2(cx.add(k),cy)):textureLoad(this.tx,ivec2(cx.add(k),cy));
     this.texNo=le;const k=positionGeometry.y.toInt(),osso=l=>textureLoad(TEX.ossos,ivec2(int(9+l),ln)),o0=osso(0).toVar(),o1=osso(1).toVar(),o2=osso(2).toVar(),mundo=(q,w)=>vec3(dot(o0,vec4(q,w)),dot(o1,vec4(q,w)),dot(o2,vec4(q,w)));
     const base=Fn(()=>{const r=le(0).toVar(),q=vec3(r.xyz).toVar(),vi=r.w.add(.5).toInt(),w0=textureLoad(TEX.jog,ivec2(1,ln)).toVar();for(let j=0;j<4;j++){const i=vi.add(j*Corpo.nh);q.addAssign(textureLoad(TEX.morph,ivec2(i.mod(Corpo.morphW),i.div(Corpo.morphW))).xyz.mul(w0['xyzw'[j]]))}return q})().toVar();
     const bmin=vec3(-.17,1.40,-.17),tam=vec3(.34,.54,.38),mov=(o,f)=>{const q=base.add(o),dl=TSL.texture3D(this.tv,q.sub(bmin).div(tam).clamp(.05,.95)).level(0).xyz.mul(this.flex).mul(f.mul(f)),n=o.add(dl),L=length(o).add(1e-5);return base.add(normalize(n.add(vec3(0,1e-6,0))).mul(L))};
@@ -72,7 +72,7 @@ class Cabeleira{
     const molh=textureLoad(TEX.jog,ivec2(0,ln)).w;m.colorNode=cor_.mul(rnd.mul(.55).add(.72)).mul(mix(.35,1.12,smoothstep(0,.75,vF))).mul(mix(1,.6,molh));
     // brilho anisotrópico em dois lóbulos (Kajiya-Kay) para os refletores principais
     const brilho=(L,k)=>{const H=normalize(L.add(V_)),th=dot(T_,H),s=sqrt(max(th.mul(th).oneMinus(),0));return pow(s,k).mul(smoothstep(-.25,.45,dot(normalize(vR),L)))};
-    U.chaveDir||=uniform(new THREE.Vector3(.5,.7,.5));U.contraDir||=uniform(new THREE.Vector3(-.5,.7,-.5));const esp=(L,k)=>vec3(1,.96,.9).mul(brilho(L,110).mul(.022)).add(cor_.mul(brilho(L,20)).mul(.9)).mul(k);
+    U.chaveDir||=uniform(new THREE.Vector3(.5,.7,.5));U.contraDir||=uniform(new THREE.Vector3(-.5,.7,-.5));const esp=(L,k)=>vec3(1,.9,.78).mul(brilho(L,110).mul(.012)).add(cor_.mul(brilho(L,20)).mul(.9)).mul(k);
     m.emissiveNode=esp(normalize(U.chaveDir),1).add(esp(normalize(U.contraDir),1.15)).mul(smoothstep(.1,.6,vF).mul(.75).add(.25)).mul(rnd.mul(.7).add(.6)).mul(mix(1,1.7,molh)).mul(U.lampada.mul(.5).add(.5));m.roughnessNode=mix(float(.62),.35,molh);
     this.m=new THREE.Mesh(g,m);this.m.frustumCulled=false;this.m.castShadow=false;this.m.receiveShadow=true;this.m.count=0;this.m.userData.semSonda=true;S.add(this.m);this.a=[0,0,0];this.u=[0,0,0];this.est=-1;
   }

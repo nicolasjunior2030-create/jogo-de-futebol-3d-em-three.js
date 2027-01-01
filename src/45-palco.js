@@ -13,7 +13,7 @@ class Palco{
   // aparência completa de um jogador: n = ficha, kit = uniforme, lado = 0|1 (estampa do time)
   veste(id,n,kit,lado,gol){
     const v=n.vis||(n.vis=aparencia(n));Ficha.por(id,0,v.tom,v.verm??.1,.35,U.molhado.value);Ficha.por(id,1,...v.rosto);Ficha.por(id,2,0,0,0,0);Ficha.por(id,3,0,v.sob??.9,v.barba,1);const k=gol?kit.gol||{camisa:'#f2c418',camisa2:'#16181d',pad:0,calcao:'#16181d',meia:'#f2c418',num:'#16181d'}:kit;
-    Ficha.cor(id,4,k.camisa,k.pad||0);Ficha.cor(id,5,k.camisa2,lado);Ficha.cor(id,6,k.calcao);Ficha.cor(id,7,k.meia,1);Ficha.cor(id,8,v.chuteira||'#ffd400',0);Ficha.cor(id,9,k.num,id);Ficha.cor(id,10,CORES_CABELO[v.corCab]?.[1]||'#0b0806',v.corte);Ficha.cor(id,11,v.iris||'#2f1a0e',0);Ficha.por(id,14,0,gol?1:0,gol||v.manga?1:0,0);
+    Ficha.cor(id,4,k.camisa,k.pad||0);Ficha.cor(id,5,k.camisa2,lado);Ficha.cor(id,6,k.calcao);Ficha.cor(id,7,k.meia,1);Ficha.cor(id,8,v.chuteira||'#ffd400',v.chutAc||0);Ficha.cor(id,9,k.num,id);Ficha.cor(id,10,CORES_CABELO[v.corCab]?.[1]||'#0b0806',v.corte);Ficha.cor(id,11,v.iris||'#2f1a0e',0);Ficha.por(id,14,0,gol?1:0,gol||v.manga?1:0,0);
     estampaJogador(id,n.apelido||n.nome,n.num);this.info[id]={n,v,ac:v.ac,cap:n.capitao?'#ffd400':0,clube:k.camisa};this.at[id].esc=n.alt||1;
   }
   acessorios(){this.ac.distribui(this.info.map((q,id)=>q&&this.vis[id]&&(q.ac||q.cap)?{id,ac:q.ac,capitao:q.cap,clube:q.clube}:null).filter(Boolean))}
@@ -42,7 +42,7 @@ class Palco{
     // heróis: os mais próximos dentro do quadro
     const C_=L.filter(l=>l[2]&&l[1]<(this.her.some(h=>h.id===l[0])?12.5:10.5)).sort((a,b)=>a[1]-b[1]-(this.her.some(h=>h.id===a[0])?1.4:0)+(this.her.some(h=>h.id===b[0])?1.4:0)).slice(0,Math.min(Q.heroi,this.her.length)).map(l=>l[0]);
     for(const h of this.her)if(h.id>=0&&!C_.includes(h.id)){h.id=-1;h.u.mostra(false);h.c?.mostra(false)}for(const id of C_)if(!this.her.some(h=>h.id===id)){const h=this.her.find(h=>h.id<0);if(!h)continue;h.id=id;h.u.mostra(true);if(h.c)h.c.define(Ficha.ler(id,Ficha.cabelo,3)|0,id)}
-    for(const h of this.her)if(h.id>=0){this.niv[h.id]='h';if(h.c){h.c.uid.value=h.id;h.c.mostra(true)}const a=this.at[h.id];h.u.passo(a,dt);h.c?.passo(a,dt)}
+    for(const h of this.her)if(h.id>=0){this.niv[h.id]='h';if(h.c){h.c.uid.value=h.id;h.c.mostra(true)}const a=this.at[h.id];h.u.passo(a,dt,this.semPano);h.c?.passo(a,dt)}
     this.el.distribui(this.niv);if(this.cascas)this.cascas.distribui(L.filter(l=>this.niv[l[0]]==='a'||this.niv[l[0]]==='h'&&!Q.fios).map(l=>l[0]));
     // sombras de contato e grama aberta pelos pés
     const M=this.man,W=U.pisa.array;M.comeca();L.sort((a,b)=>a[1]-b[1]);let n=0;const b=this.bola.p;for(const [i,d] of L){if(d>60)break;const P=this.at[i].P;for(const o of[36,45]){const x=P[o],y=P[o+1],z=P[o+2],f=lim(1-(y-.07)/.3,0,1);M.poe(x,z,.42+(1-f)*.3,f*.62);if(n<7&&d<16&&f>.35){W[n].set(x,z,.17,f);n++}}}

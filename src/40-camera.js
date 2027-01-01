@@ -44,14 +44,15 @@ class Cinegrafista{
     return[{p:[xc,y,zc],a:[Fx+fx*1.6,1.02+(D-9)*.012,Fz+fz*1.6],fov:37,ab:lerp(9,5.5,passo(9,20,D)),foco:Math.hypot((tem?j.x:lerp(j.x,b.x,.35))-xc,(tem?j.z:lerp(j.z,b.z,.35))-zc,y-1),folga:lerp(.13,.2,passo(9,18,D))},3.6,6];
   }
 }
+const ateCab=(j,x,z)=>Math.hypot(x-j.at.P[9],z-j.at.P[11])-.09;
 // planos prontos: cada função devolve um plano para Cinegrafista.toca
 const PLANOS={
   // voo de abertura do canto do estádio até o centro
   voo:(dur=5)=>({dur,f:u=>{const k=u*u*(3-2*u),a=-2.5+k*.95,r=lerp(58,33,k);return{p:[Math.cos(a)*r,lerp(23,7,k),-Math.sin(a)*r*.62],a:[0,lerp(7,1.5,k),0],fov:lerp(52,40,k),ab:2,foco:r,folga:.3,mao:.1}}}),
   // travelling baixo diante de uma linha de jogadores
-  fila:(P,t,dur=4.6)=>({dur,f:u=>{const L=P.T[t].j.filter(j=>!j.fora&&j.i>0).sort((a,b)=>a.z-b.z),d=P.T[t].dir,z=lerp(L[1].z,L[L.length-3].z,u),j=L.reduce((m,o)=>Math.abs(o.z-z)<Math.abs(m.z-z)?o:m);const x=j.x+d*4.1;return{p:[x,1.55,z+1],a:[j.x,1.5,z-.4],fov:33,ab:12,foco:Math.hypot(x-j.x,z+1-j.z),folga:.06}},kp:4,ka:3}),
+  fila:(P,t,dur=4.6)=>({dur,f:u=>{const L=P.T[t].j.filter(j=>!j.fora&&j.i>0).sort((a,b)=>a.z-b.z),d=P.T[t].dir,z=lerp(L[1].z,L[L.length-3].z,u),j=L.reduce((m,o)=>Math.abs(o.z-z)<Math.abs(m.z-z)?o:m);const x=j.x+d*4.1;return{p:[x,1.55,z+1],a:[j.x,1.5,z-.4],fov:33,ab:12,foco:ateCab(j,x,z+1),folga:.09}},kp:4,ka:3}),
   // rosto de um jogador, com leve órbita
-  rosto:(j,dur=3.4,lado=1,r=1.9)=>({dur,f:u=>{const a=j.yaw+lado*lerp(.62,.32,u),x=j.x+Math.sin(a)*r,z=j.z+Math.cos(a)*r,e=j.at.esc;return{p:[x,1.55*e,z],a:[j.x,1.52*e,j.z],fov:26,ab:12,foco:r-.05,folga:.04}},kp:7,ka:7}),
+  rosto:(j,dur=3.4,lado=1,r=1.9)=>({dur,f:u=>{const a=j.yaw+lado*lerp(.62,.32,u),x=j.x+Math.sin(a)*r,z=j.z+Math.cos(a)*r,e=j.at.esc;return{p:[x,1.55*e,z],a:[j.x,1.52*e,j.z],fov:26,ab:12,foco:ateCab(j,x,z),folga:.09}},kp:7,ka:7}),
   // comemoração: de baixo, recuando à frente de quem fez o gol
   festa:(j,dur=6,lado=1)=>({dur,f:u=>{const a=j.yaw+lado*lerp(.75,.25,u),r=lerp(4.4,6.2,u);return{p:[lim(j.x+Math.sin(a)*r,-56.6,56.6),lerp(.75,1.35,u),lim(j.z+Math.cos(a)*r,-37.4,37.4)],a:[j.x,1.05,j.z],fov:40,ab:11,foco:Math.hypot(lim(j.x+Math.sin(a)*r,-56.6,56.6)-j.x,lim(j.z+Math.cos(a)*r,-37.4,37.4)-j.z),folga:.08}},kp:3.4,ka:6}),
   // replay lateral em teleobjetiva

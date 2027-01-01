@@ -238,10 +238,10 @@ class Partida{
   fases(dt){
     const f=this.fase;this.tTot=(this.tTot||0)+dt;
     if(f==='pre'){for(const j of this.J)j.qx=j.qz=0;return}
-    if(f==='fora'){if(this.tf>1.15&&!this.avisou){this.avisou=true;this.ev('corta',{})}if(this.tf>1.45){this.avisou=false;this.tecnico(0);this.tecnico(1);this.arruma()}return}
+    if(f==='fora'){if(this.treino)return;if(this.tf>1.15&&!this.avisou){this.avisou=true;this.ev('corta',{})}if(this.tf>1.45){this.avisou=false;this.tecnico(0);this.tecnico(1);this.arruma()}return}
     if(f==='cobranca'){const c=this.cob;if(!c)return;c.tm+=dt;const j=c.j;
       if(c.vai){const v=c.vai;c.corre-=dt;const s=Math.sin(v.a),k=Math.cos(v.a),dx=c.x-s*.55-j.x,dz=c.z-k*.55-j.z,L=Math.hypot(dx,dz);j.olha=v.a;j.qx=dx*5;j.qz=dz*5;if(c.corre<=0||L<.28){this.dono=null;this.chuta(j,'cob',v.clip,v.d,v.a,v.lead);c.vai=null;c.indo=true}return}
-      if(c.indo)return;const ia=c.t!==this.humano||this.soEu>=0&&this.J[this.soEu]!==j||this.humano<0;if(c.tm>(ia?(c.tipo==='penalti'?1.9:c.tipo==='saida'?1.1:1.35):13)&&!j.ac)this.cobraIA();return}
+      if(c.indo)return;const ia=c.t!==this.humano||this.soEu>=0&&this.J[this.soEu]!==j||this.humano<0;if(c.tm>(ia?(c.tipo==='penalti'?1.9:c.tipo==='saida'?1.1:1.35):this.treino?90:13)&&!j.ac)this.cobraIA();return}
     if(f==='gol'){this.comemora(dt);if(this.tf>6.2&&!this.golFim){this.golFim=true;this.ev('golFim',this.golInfo)}return}
     if(f==='intervalo'||f==='fim')for(const j of this.J){j.qx*=.96;j.qz*=.96}
     if(f==='jogo'&&this.rel>=45&&!this.treino&&!this.disputa){if(!this.acr){this.acr=1+Math.floor(Math.random()*2+this.lances.length*.4);this.ev('acrescimo',{n:this.acr})}const p=this.posseDe(),perigo=p>=0&&this.b.p.x*this.T[p].dir>26;if(this.rel>45+this.acr&&!perigo||this.rel>46.5+this.acr){this.fase=this.tempo<2?'intervalo':'fim';this.tf=0;this.dono=this.maos=null;for(const j of this.J){j.qx*=.3;j.qz*=.3}if(this.fase==='fim'&&this.mata&&this.T[0].gols===this.T[1].gols){this.fase='empate'}this.ev(this.fase,{})}}

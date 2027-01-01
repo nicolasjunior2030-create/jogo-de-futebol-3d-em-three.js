@@ -36,7 +36,8 @@ const lumCor=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.3+(n>>8&255)*.5
 const LIGAS={A:'Série A',B:'Série B',C:'Continente'};
 function kitsDe(c){ // titular e reserva; o reserva inverte as cores
   const claro=lumCor(c.c1)>.6,alt=claro?(lumCor(c.c2)<.5?c.c2:'#1b1d24'):(lumCor(c.c2)>.75?c.c2:'#f4f4f2'),letra=lumCor(alt)>.55?(claro?'#14151a':c.c1):'#ffffff';
-  return[{camisa:c.c1,camisa2:c.c2,pad:c.pad,calcao:c.calcao,meia:c.meia,num:c.num,gol:{camisa:difCor(c.c1,'#f2c418')<.35?'#19a7c9':'#f2c418',camisa2:'#16181d',pad:0,calcao:'#16181d',meia:'#16181d',num:'#16181d'}},
+  const esp=c.esp&&{...c.esp,gol:{camisa:'#7ed957',camisa2:'#16181d',pad:0,calcao:'#16181d',meia:'#7ed957',num:'#16181d'}};
+  return[...(esp?[esp]:[]),{camisa:c.c1,camisa2:c.c2,pad:c.pad,calcao:c.calcao,meia:c.meia,num:c.num,gol:{camisa:difCor(c.c1,'#f2c418')<.35?'#19a7c9':'#f2c418',camisa2:'#16181d',pad:0,calcao:'#16181d',meia:'#16181d',num:'#16181d'}},
     {camisa:alt,camisa2:claro?c.c1:c.c1,pad:c.pad===0||c.pad===6?8:c.pad===1?0:0,calcao:alt,meia:alt,num:letra,gol:{camisa:'#7ed957',camisa2:'#16181d',pad:0,calcao:'#16181d',meia:'#7ed957',num:'#16181d'}}]}
 const Clubes=_C.split('\n').map((l,i)=>{const a=l.split('|'),c={id:a[0],sigla:a[0],nome:a[1],curto:a[2],cidade:a[3],estadio:a[4],lugares:+a[5],c1:a[6],c2:a[7],num:a[8],pad:+a[9],calcao:a[10],meia:a[11],forma:+a[12],simb:+a[13],patro:a[14],forca:+a[15],form:a[16],corte:+a[17],estilo:a[18],div:i<12?'A':i<24?'B':'C',teto:i%4===1||i%7===3?'aberto':'fechado',i};return c});
 const Clube=id=>Clubes.find(c=>c.id===id)||Clubes[0];

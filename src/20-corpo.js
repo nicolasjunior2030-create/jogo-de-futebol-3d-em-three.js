@@ -61,7 +61,7 @@ function matPele(heroi,op={}){
   const poro=texture(TEX.ruido,u.mul(24)).b.mul(.5).add(texture(TEX.ruido,u.mul(17)).a.mul(.5)),gota=smoothstep(.70,.86,texture(TEX.ruido,u.mul(13)).a).mul(d.z),perto=smoothstep(9,2.2,positionView.z.negate());
   m.normalNode=heroi?relevo(F.N,poro.mul(.00026).add(gota.mul(.0009)).add(sat(sob.add(bar)).mul(fio).mul(.0009)),perto):F.N;
   const oleo=texture(TEX.ruido,u.mul(5.3)).a.mul(.12);m.roughnessNode=mix(float(.56).sub(oleo),.31,sat(d.z.mul(.65).add(d.w).add(gota.mul(.5)))).add(sat(cou.add(bar)).mul(.2)).add(veste.mul(.3));m.metalness=0;m.aoNode=ao_;
-  if(heroi){m.thicknessColorNode=veste.oneMinus().mul(mix(vec3(.62,.16,.075),vec3(.30,.075,.035),d.x)).mul(ao_);m.thicknessDistortionNode=float(.32);m.thicknessAmbientNode=float(.055);m.thicknessAttenuationNode=float(.62);m.thicknessPowerNode=float(2.6);m.thicknessScaleNode=float(1.7);m.specularIntensity=.72;m.ior=1.4;}
+  if(heroi){m.thicknessColorNode=veste.oneMinus().mul(sat(sob.mul(1.25).add(bar).add(cou)).oneMinus()).mul(mix(vec3(.62,.16,.075),vec3(.30,.075,.035),d.x)).mul(ao_);m.thicknessDistortionNode=float(.32);m.thicknessAmbientNode=float(.055);m.thicknessAttenuationNode=float(.62);m.thicknessPowerNode=float(2.6);m.thicknessScaleNode=float(1.7);m.specularIntensity=.72;m.ior=1.4;}
   Object.assign(m,op);return m;
 }
 
@@ -93,7 +93,7 @@ function matTecido(heroi,F0,op={}){
   const faixa=smoothstep(.71,.72,u.y).mul(smoothstep(.93,.92,u.y)),fina=smoothstep(.62,.63,u.y).mul(smoothstep(.665,.655,u.y)),meia=mix(me.rgb,mix(b.rgb,vec3(.9),step(distance3(b.rgb,me.rgb),.12)),max(faixa,fina).mul(me.w));
   const eh=k=>step(k-.5,pt).mul(step(pt,k+.5)),c=camisa.mul(eh(1)).add(calcao.mul(eh(2))).add(meia.mul(eh(3))).add(mix(b.rgb,a.rgb,bainha(float(.006))).mul(eh(4)));
   const lama=texture(TEX.ruido,p.xy.mul(3.1)).a,suj=smoothstep(.55,.8,lama).mul(lerJog(F,Ficha.extra).x),umid=sat(molh.add(suor.mul(smoothstep(.45,.7,lama)).mul(eh(1)).mul(.45)));
-  const seco=mix(c,vec3(.10,.085,.035),suj.mul(.55)),trama=sin(p.x.mul(2400)).mul(sin(p.y.mul(2400))),ft=smoothstep(3.2,1.1,positionView.z.negate());
+  const seco=mix(c,vec3(.10,.085,.035),suj.mul(.55)),trama=sin(p.x.mul(2400)).mul(sin(p.y.mul(2400))),ft=smoothstep(1.5,.55,length(fwidth(p.xy)).mul(2400));
   m.colorNode=seco.mul(mix(1,.55,umid)).mul(ax.w.mul(.5).add(.5)).mul(trama.mul(ft).mul(.07).add(1));
   const ud=vec2(u.x,float(.98535).sub(u.y).div(.69531)),dob=texture(TEX.dobras,ud).xyz.mul(2).sub(1),ehT=eh(1).add(eh(2)),mt=vec3(dob.xy.mul(ehT),mix(1,dob.z,ehT));
   const canela=sin(u.x.mul(TAU*46)).mul(eh(3)).mul(.00035);
@@ -107,11 +107,11 @@ const distance3=(a,b)=>length(a.sub(b));
 function matDuro(heroi){
   const m=heroi?new THREE.MeshPhysicalNodeMaterial():new THREE.MeshStandardNodeMaterial(),F=prepara(m,pelePosicao({pesos:4,morph:true})),ax=varying(F.aux),pt=floor(ax.x.mul(255).add(.5)),p=varying(F.rest).toVar(),u=F.uv,eh=k=>step(k-.5,pt).mul(step(pt,k+.5)),ch=lerJog(F,Ficha.chuteira),ol=lerJog(F,Ficha.olhar),ir=lerJog(F,Ficha.iris);
   const e=Corpo.J.eye,cE=vec3(...e[0].slice(0,3)),cD=vec3(...e[1].slice(0,3)),d=normalize(p.sub(select(p.x.greaterThan(0),e[0][0]>0?cE:cD,e[0][0]>0?cD:cE))),gz=normalize(vec3(ol.x,ol.y,1)),an=TSL.acos(clamp(dot(d,gz),-1,1)).div(.405).toVar(),v=d.sub(gz),raio=texture(TEX.ruido,vec2(atan(v.y,v.x).mul(.9),an.mul(.12))).g;
-  const iris=ir.rgb.mul(raio.mul(1.1).add(.45)).mul(smoothstep(1.02,.72,an).mul(.75).add(.25)),olho=mix(mix(vec3(.74,.70,.67),iris,smoothstep(1.03,.96,an)),vec3(.004),smoothstep(.44,.38,an)).mul(smoothstep(.0125,.004,p.y.sub(e[0][1])).mul(.65).add(.35));
+  const iris=pow(ir.rgb,vec3(.72)).mul(raio.mul(1.1).add(.5)).mul(smoothstep(1.02,.72,an).mul(.75).add(.25)),olho=mix(mix(vec3(.74,.70,.67),iris,smoothstep(1.03,.96,an)),vec3(.004),smoothstep(.36,.29,an)).mul(smoothstep(.0125,.004,p.y.sub(e[0][1])).mul(.65).add(.35));
   const sola=step(ax.y,.16),cad=step(.16,ax.y).mul(step(ax.y,.5)),trava=step(.5,ax.y).mul(step(ax.y,.8)),lat=abs(ax.z.sub(.5)).mul(2),ris=smoothstep(.06,.05,abs(fract(u.x.mul(3.1).add(u.y.mul(1.5))).sub(.5))).mul(smoothstep(.22,.3,u.x)).mul(smoothstep(.72,.62,u.x)).mul(smoothstep(.35,.5,lat));
   const bota=mix(mix(ch.rgb,vec3(.025),max(sola,ris)),mix(ch.rgb,vec3(1),.8),cad),c=bota.add(vec3(0)).mul(eh(5)).add(olho.mul(eh(6))).add(vec3(.68,.64,.56).mul(eh(8)));
-  m.colorNode=mix(c,vec3(.62),trava.mul(eh(5))).mul(mix(ax.w.mul(.4).add(.6),1,eh(6)));m.normalNode=F.N;const molh=lerJog(F,0).w;m.roughnessNode=mix(mix(float(.36),.17,molh),.05,eh(6)).add(sola.add(cad).mul(eh(5)).mul(.25));m.metalnessNode=trava.mul(eh(5)).mul(.4);
-  if(heroi){m.clearcoatNode=eh(5).mul(.55).add(eh(6));m.clearcoatRoughness=.09}
+  m.colorNode=mix(c,vec3(.62),trava.mul(eh(5))).mul(mix(ax.w.mul(.4).add(.6),1,eh(6)));m.normalNode=F.N;const molh=lerJog(F,0).w;m.roughnessNode=mix(mix(float(.36),.17,molh),.11,eh(6)).add(sola.add(cad).mul(eh(5)).mul(.25));const met=step(.5,ch.w).mul(step(ch.w,1.5)).mul(eh(5)),neon=step(1.5,ch.w).mul(eh(5));m.metalnessNode=max(trava.mul(eh(5)).mul(.4),met.mul(sola.add(cad).oneMinus()).mul(.92));m.emissiveNode=ch.rgb.mul(neon).mul(sola.add(cad).add(trava).oneMinus().clamp(0,1)).mul(.55);
+  if(heroi){m.clearcoatNode=eh(5).mul(.55).add(eh(6).mul(.6));m.clearcoatRoughness=.09}
   return m;
 }
 function matCilio(){const m=new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,roughness:.7}),F=prepara(m,pelePosicao({morph:true})),u=F.uv;m.colorNode=vec3(.012,.009,.008);m.opacityNode=texture(TEX.cilio,vec2(u.x,u.y.oneMinus())).r;m.normalNode=F.N;return m}

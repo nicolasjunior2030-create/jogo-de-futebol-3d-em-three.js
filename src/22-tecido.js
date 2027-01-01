@@ -33,17 +33,17 @@ class Tecido{
     const r=attribute('rest','vec4'),mat=matTecido(true,{pos:positionGeometry,nor:normalGeometry,pid:float(this.uid),aux:attribute('aux','vec4'),rest:r.xyz,restN:vec3(0,0,r.w),uv:uv()});
     this.malha=new THREE.Mesh(g,mat);this.malha.frustumCulled=false;this.malha.castShadow=this.malha.receiveShadow=true;this.malha.userData.semSonda=true;S.add(this.malha);
   }
-  passo(at,dt,molhado){
-    const T=this.T,n=T.n,O=TEX.ossos.image.data,o0=at.id*NOSSOS*12,P=Corpo.pos,N=Corpo.nor,W=Corpo.skw,I=Corpo.ski,A=this.alvo,Q_=this.nor,rx=at.P[0],rz=at.P[2],novo=!this.nasceu||this.dono!==at||Math.hypot(rx-this.ux,rz-this.uz)>1.2;
+  passo(at,dt,molhado,rigido){
+    const T=this.T,n=T.n,O=TEX.ossos.image.data,o0=at.id*NOSSOS*12,P=Corpo.pos,N=Corpo.nor,W=Corpo.skw,I=Corpo.ski,A=this.alvo,Q_=this.nor,rx=at.P[0],rz=at.P[2],novo=rigido||!this.nasceu||this.dono!==at||Math.hypot(rx-this.ux,rz-this.uz)>1.2;
     for(let i=0;i<n;i++){const v=T.vs[i],a=v*4,p=v*3,x=P[p],y=P[p+1],z=P[p+2],nx=N[p],ny=N[p+1],nz=N[p+2];let X=0,Y=0,Z=0,U_=0,V_=0,K=0;for(let k=0;k<4;k++){const w=W[a+k];if(!w)continue;const b=o0+I[a+k]*12,s=w/255;X+=s*(O[b]*x+O[b+1]*y+O[b+2]*z+O[b+3]);Y+=s*(O[b+4]*x+O[b+5]*y+O[b+6]*z+O[b+7]);Z+=s*(O[b+8]*x+O[b+9]*y+O[b+10]*z+O[b+11]);U_+=s*(O[b]*nx+O[b+1]*ny+O[b+2]*nz);V_+=s*(O[b+4]*nx+O[b+5]*ny+O[b+6]*nz);K+=s*(O[b+8]*nx+O[b+9]*ny+O[b+10]*nz)}const l=1/(Math.hypot(U_,V_,K)||1);const j=i*3;const e_=this.puxa?.011*passo(.84,.93,y):0;A[j]=X-rx-U_*l*e_;A[j+1]=Y-V_*l*e_;A[j+2]=Z-rz-K*l*e_;Q_[j]=U_*l;Q_[j+1]=V_*l;Q_[j+2]=K*l}
     const x=this.x,ve=this.v0;if(novo){x.set(A);ve.fill(0);this.nasceu=true;this.dono=at;this.vx=at.vx;this.vz=at.vz}
     this.ux=rx;this.uz=rz;const h=lim(dt,.004,.034),ax=lim((at.vx-this.vx)/h,-30,30),az=lim((at.vz-this.vz)/h,-30,30);this.vx=at.vx;this.vz=at.vz;const t=at.t,am=Math.exp(-h*(molhado>.5?7:3.2)),sl=1-.5*molhado,v=Math.hypot(at.vx,at.vz);
     // forças: gravidade, inércia da arrancada e vento relativo com turbulência
     for(let i=0;i<n;i++){const j=i*3,f=this.folga[i];if(f<.0012){x[j]=A[j];x[j+1]=A[j+1];x[j+2]=A[j+2];continue}const nx=Q_[j],nz=Q_[j+2],tb=Math.sin(t*21+x[j+1]*23+x[j]*17)*.6+Math.sin(t*13.7-x[j+1]*11+x[j+2]*29)*.5,vn=-(at.vx*nx+at.vz*nz)*1.6+tb*v*1.35;
       ve[j]=ve[j]*am+(-ax*.55+nx*vn-at.vx*.8)*h;ve[j+1]=ve[j+1]*am+(-5.2-molhado*2+tb*v*.5)*h;ve[j+2]=ve[j+2]*am+(-az*.55+nz*vn-at.vz*.8)*h}
-    const ant=this.ant||(this.ant=new Float32Array(n*3));ant.set(x);for(let i=0;i<n*3;i++)x[i]+=ve[i]*h;
+    const ant=this.ant||(this.ant=new Float32Array(n*3));ant.set(x);if(rigido)ve.fill(0);for(let i=0;i<n*3;i++)x[i]+=ve[i]*h;
     const par=T.par,cp=T.comp,ne=T.nEst,e=at.esc;
-    for(let it=0;it<4;it++){
+    for(let it=rigido?4:0;it<4;it++){
       for(let k=0,c=0;c<cp.length;c++,k+=2){const a=par[k]*3,b=par[k+1]*3,dx=x[b]-x[a],dy=x[b+1]-x[a+1],dz=x[b+2]-x[a+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6,d=l-cp[c]*e,s=c<ne?(d>0?.46:.13):(d>0?.2:.05),q=d/l*s;x[a]+=dx*q;x[a+1]+=dy*q;x[a+2]+=dz*q;x[b]-=dx*q;x[b+1]-=dy*q;x[b+2]-=dz*q}
       // limite de afastamento do corpo: pouco para dentro, a folga da roupa para fora
       for(let i=0;i<n;i++){const f=this.folga[i]*sl*e,j=i*3;if(f<.0012){x[j]=A[j];x[j+1]=A[j+1];x[j+2]=A[j+2];continue}const nx=Q_[j],ny=Q_[j+1],nz=Q_[j+2];let dx=x[j]-A[j],dy=x[j+1]-A[j+1],dz=x[j+2]-A[j+2],d=dx*nx+dy*ny+dz*nz;dx-=d*nx;dy-=d*ny;dz-=d*nz;const di=-f*this.dentro[i],dl=d<di?di:d>f*.95?f*.95:d,tl=Math.sqrt(dx*dx+dy*dy+dz*dz),q=tl>f*.8?f*.8/tl:1;x[j]=A[j]+dl*nx+dx*q;x[j+1]=A[j+1]+dl*ny+dy*q;x[j+2]=A[j+2]+dl*nz+dz*q}
@@ -60,6 +60,6 @@ const Topos={};
 class Uniforme{   // camisa + calção de um jogador em primeiro plano
   constructor(S){Topos.camisa||=Tecido.topologia(Corpo.A.q_shirt,true);Topos.calcao||=Tecido.topologia(Corpo.A.q_shorts,false);this.p=[new Tecido(S,Topos.camisa),new Tecido(S,Topos.calcao)]}
   mostra(v){for(const t of this.p)t.malha.visible=v}
-  passo(at,dt){for(const t of this.p)t.passo(at,dt,U.molhado.value)}
+  passo(at,dt,rigido){for(const t of this.p)t.passo(at,dt,U.molhado.value,rigido)}
   get tri(){return this.p.reduce((s,t)=>s+t.T.ix.length/3,0)}
 }
