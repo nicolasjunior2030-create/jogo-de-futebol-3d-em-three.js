@@ -22,7 +22,8 @@ const NIVEIS={
 let Q=NIVEIS.alta;
 
 // ---------- gravação local (pode ser bloqueada pelo navegador) ----------
-const Disco={mem:{},ler(k,p){try{const t=localStorage.getItem('nc.'+k);if(t)return JSON.parse(t)}catch(e){}return this.mem[k]??p},gravar(k,v){this.mem[k]=v;try{localStorage.setItem('nc.'+k,JSON.stringify(v));return true}catch(e){return false}},apagar(k){delete this.mem[k];try{localStorage.removeItem('nc.'+k)}catch(e){}}};
+const Disco={mem:{},ler(k,p){try{const t=localStorage.getItem('nc.'+k);if(t)return JSON.parse(t)}catch(e){}return this.mem[k]??p},gravar(k,v){this.mem[k]=v;try{localStorage.setItem('nc.'+k,JSON.stringify(v));return true}catch(e){return false}},apagar(k){delete this.mem[k];try{localStorage.removeItem('nc.'+k)}catch(e){}},
+  preso(){try{localStorage.setItem('nc.teste','1');localStorage.removeItem('nc.teste');return false}catch(e){return true}}};   // página sem permissão de guardar dados
 
 // ---------- recursos embutidos ----------
 const bytes=id=>{const t=atob(document.getElementById('r-'+id).textContent),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b};

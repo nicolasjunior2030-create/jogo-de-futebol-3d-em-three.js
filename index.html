@@ -4665,7 +4665,8 @@ const NIVEIS={
 let Q=NIVEIS.alta;
 
 // ---------- gravação local (pode ser bloqueada pelo navegador) ----------
-const Disco={mem:{},ler(k,p){try{const t=localStorage.getItem('nc.'+k);if(t)return JSON.parse(t)}catch(e){}return this.mem[k]??p},gravar(k,v){this.mem[k]=v;try{localStorage.setItem('nc.'+k,JSON.stringify(v));return true}catch(e){return false}},apagar(k){delete this.mem[k];try{localStorage.removeItem('nc.'+k)}catch(e){}}};
+const Disco={mem:{},ler(k,p){try{const t=localStorage.getItem('nc.'+k);if(t)return JSON.parse(t)}catch(e){}return this.mem[k]??p},gravar(k,v){this.mem[k]=v;try{localStorage.setItem('nc.'+k,JSON.stringify(v));return true}catch(e){return false}},apagar(k){delete this.mem[k];try{localStorage.removeItem('nc.'+k)}catch(e){}},
+  preso(){try{localStorage.setItem('nc.teste','1');localStorage.removeItem('nc.teste');return false}catch(e){return true}}};   // página sem permissão de guardar dados
 
 // ---------- recursos embutidos ----------
 const bytes=id=>{const t=atob(document.getElementById('r-'+id).textContent),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b};
@@ -6798,10 +6799,11 @@ const POS_CARR=['ATA','PD','PE','MEI','MC','VOL','LD','LE','ZAG'];
 // clube da carreira com a identidade atual; ver = item da loja em prova
 function clubeCarr(ver){const C=Carreira_,c=C.clubeDe(C.d.clube),it=LOJA.find(i=>i.id===(ver||Loja.ler().camisa)&&i.t==='camisa');if(it)c.esp=it.k;if(C.d.form)c.form=C.d.form;return c}
 
+const semDisco=cls=>Disco.preso()?el('p',{cls},'Esta página não tem permissão para guardar dados: a carreira dura só até você fechá-la. Para salvar o progresso, jogue pelo arquivo index.html aberto no navegador.'):null;
 function telaNova(op){
   const liga=op.aba||Clube(op.id||Conf.time).div.replace('C','A'),c=op.id&&Clube(op.id).div===liga?Clube(op.id):Clube(Conf.time).div===liga?Clube(Conf.time):Clubes.find(k=>k.div===liga),pos=op.pos||(POS_CARR.includes(Craque.pos)?Craque.pos:'ATA'),f=forcaDe(c),R=o=>Tela.redesenha({id:c.id,pos,aba:liga,...o});Jogo.vitrine(c);
   const exp=c.forca>=78?'Briga pelo título da Série A':c.div==='A'?(c.forca>=75?'Busca vaga na Taça Continental':'Luta para ficar na Série A'):'Sonha com o acesso à Série A';
-  return{titulo:'Modo carreira',foco:'corpo',corpo:[
+  return{titulo:'Modo carreira',foco:'corpo',corpo:[semDisco('msg'),
     el('p',{cls:'obs'},'Você começa aos 18 anos. Treine durante a semana, jogue no fim de semana, negocie contratos e monte o time como jogador e técnico.'),
     el('div',{cls:'d2'},campoTxt('Nome do craque',Craque.nome,x=>{Craque.nome=x.trim()||'Craque';Craque.apelido=sobrenome(Craque).slice(0,12);gravaCraque()},{maxLength:24}),campoSel('Posição',POS_CARR.map(k=>[k,POS_NOME[k]]),pos,v=>R({pos:v}))),
     el('div',{cls:'ficha'},escudo(c,84),el('div',{},el('h2',{},c.nome),el('p',{},`${exp}. Geral ${f.geral}, ${c.estadio}.`))),
@@ -6831,7 +6833,7 @@ function carSemana(op,c,R){
       el('div',{},el('h3',{},Craque.nome),fora?el('p',{cls:'msg'},fora):null,el('div',{cls:'est2'},el('span',{},'Condição física'),barra(d.cond*100,100,d.cond<.45?'':'v'),el('b',{},Math.round(d.cond*100)+'%'),el('span',{},'Moral'),barra(d.moral*100,100,'v'),el('b',{},Math.round(d.moral*100)+'%')),el('p',{cls:'obs'},no.length?`Últimas notas: ${no.map(umaCasa).join(' | ')}`:'Ainda não estreou.')),
       el('div',{},el('h3',{},'Objetivo da temporada'),el('p',{},`${d.meta.t}. Hoje: ${pos}º lugar.`),el('table',{},el('tbody',{},mini.map((t,k)=>el('tr',{cls:t.id===d.clube?'eu':''},el('td',{cls:'n'},String(a0+k+1)),el('td',{},Clube(t.id).curto),el('td',{cls:'n'},t.p+' pts')))))),
       el('div',{},el('h3',{},'Notícias'),el('ul',{cls:'nots'},d.nots.slice(0,5).map(([s,,t])=>el('li',{},t)))))),
-    el('div',{},bt('Começar outra carreira',()=>Tela.caixa('Começar outra carreira?',el('p',{},`A carreira de ${Craque.nome} no ${Clube(d.clube).nome} será apagada.`),[['Apagar e recomeçar',()=>{C.d=null;Disco.apagar('carreira');Jogo._cen='';R({aba:'',msg:null,mantem:false})}],['Cancelar']]),'s'))]};
+    semDisco('obs'),el('div',{},bt('Começar outra carreira',()=>Tela.caixa('Começar outra carreira?',el('p',{},`A carreira de ${Craque.nome} no ${Clube(d.clube).nome} será apagada.`),[['Apagar e recomeçar',()=>{C.d=null;Disco.apagar('carreira');Jogo._cen='';R({aba:'',msg:null,mantem:false})}],['Cancelar']]),'s'))]};
 }
 function resumoAno(r){
   const C=Carreira_,d=C.d;return{titulo:`Temporada ${r.ano} encerrada`,corpo:[el('div',{cls:'d3'},dado(r.pos+'º',`Série ${r.div}`),dado(r.st.g,'gols seus'),dado(r.st.j?umaCasa(r.st.n/r.st.j):'0','nota média')),el('p',{},`Objetivo: ${r.meta.t.toLowerCase()}. ${r.ok?'Cumprido, com bônus na carteira.':'Não foi desta vez.'}`),
